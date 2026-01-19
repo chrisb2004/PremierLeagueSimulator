@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<equipos>
+  <equipo>
+    <idEquipo>1</idEquipo>
+    <nombre>Manchester United</nombre>
+    <ciudad>Manchester</ciudad>
+    <estadio>Old Trafford</estadio>
+    <anioFundacion>1878</anioFundacion>
+  </equipo>
+</equipos>

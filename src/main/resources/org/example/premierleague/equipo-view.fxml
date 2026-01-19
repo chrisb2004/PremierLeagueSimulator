@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.premierleague.controllers.EquipoController">
+
+    <!-- TOP -->
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <VBox spacing="4">
+                <Label text="Premier League - Control de Equipos"/>
+                <Label text="CRUD con JavaFX y Scene Builder"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <TextField fx:id="txtSearch" promptText="Buscar equipo..."/>
+            <Button text="Buscar" onAction="#buscar"/>
+            <Button text="Refrescar" onAction="#refrescar"/>
+        </HBox>
+    </top>
+
+    <!-- CENTER -->
+    <center>
+        <SplitPane dividerPositions="0.65">
+
+            <!-- TABLA -->
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="10" right="10" bottom="10" left="10"/>
+                </padding>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Equipos registrados"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lblCount" text="0 equipos"/>
+                </HBox>
+
+                <TableView fx:id="tblTeams">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+                        <TableColumn fx:id="colName" text="Nombre" prefWidth="200"/>
+                        <TableColumn fx:id="colCity" text="Ciudad" prefWidth="150"/>
+                        <TableColumn fx:id="colStadium" text="Estadio" prefWidth="200"/>
+                        <TableColumn fx:id="colFounded" text="Fundado" prefWidth="100"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- FORMULARIO -->
+            <VBox spacing="15">
+                <padding>
+                    <Insets top="10" right="10" bottom="10" left="10"/>
+                </padding>
+
+                <Label text="Formulario de Equipo"/>
+                <Label fx:id="lblMode" text="Modo: Nuevo"/>
+
+                <GridPane hgap="10" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="35"/>
+                        <ColumnConstraints percentWidth="65"/>
+                    </columnConstraints>
+
+                    <Label text="ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtId"
+                               GridPane.rowIndex="0"
+                               GridPane.columnIndex="1"
+                               editable="false"/>
+
+                    <Label text="Nombre:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtName"
+                               GridPane.rowIndex="1"
+                               GridPane.columnIndex="1"/>
+
+                    <Label text="Ciudad:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCity"
+                               GridPane.rowIndex="2"
+                               GridPane.columnIndex="1"/>
+
+                    <Label text="Estadio:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtStadium"
+                               GridPane.rowIndex="3"
+                               GridPane.columnIndex="1"/>
+
+                    <Label text="Año fundación:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtFoundedYear"
+                               GridPane.rowIndex="4"
+                               GridPane.columnIndex="1"/>
+                </GridPane>
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Nuevo" onAction="#crear"/>
+                    <Button text="Guardar" onAction="#guardar"/>
+                    <Button text="Actualizar" onAction="#actualizar"/>
+                    <Button text="Eliminar" onAction="#eliminar"/>
+                    <Button text="Limpiar" onAction="#limpiar"/>
+                </HBox>
+            </VBox>
+
+        </SplitPane>
+    </center>
+
+</BorderPane>
+

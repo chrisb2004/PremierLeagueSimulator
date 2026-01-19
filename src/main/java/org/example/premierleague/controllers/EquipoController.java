@@ -1,0 +1,299 @@
+package org.example.premierleague.controllers;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import org.example.premierleague.dto.EquipoDTO;
+import org.example.premierleague.datos.EquipoDatos;
+import org.example.premierleague.logica.EquipoLogica;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class EquipoController {
+
+    @FXML private TableView<EquipoDTO> tblTeams;
+    @FXML private TableColumn<EquipoDTO, Number> colId;
+    @FXML private TableColumn<EquipoDTO, String> colName;
+    @FXML private TableColumn<EquipoDTO, String> colCity;
+    @FXML private TableColumn<EquipoDTO, String> colStadium;
+    @FXML private TableColumn<EquipoDTO, Number> colFounded;
+
+    @FXML private TextField txtSearch;
+    @FXML private Label lblCount;
+    @FXML private Label lblMode;
+
+    @FXML private TextField txtId;
+    @FXML private TextField txtName;
+    @FXML private TextField txtCity;
+    @FXML private TextField txtStadium;
+    @FXML private TextField txtFoundedYear;
+
+    private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
+    private final EquipoLogica logica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
+    private FilteredList<EquipoDTO> filtrados;
+
+    private final AtomicInteger secuenciaId = new AtomicInteger(1);
+
+    private enum Mode { NUEVO, EDICION }
+    private Mode mode = Mode.NUEVO;
+
+    @FXML
+    public void initialize() {
+
+        colId.setCellValueFactory(c -> c.getValue().idEquipoProperty());
+        colName.setCellValueFactory(c -> c.getValue().nombreProperty());
+        colCity.setCellValueFactory(c -> c.getValue().ciudadProperty());
+        colStadium.setCellValueFactory(c -> c.getValue().estadioProperty());
+        colFounded.setCellValueFactory(c -> c.getValue().anioFundacionProperty());
+
+        filtrados = new FilteredList<>(data, e -> true);
+        SortedList<EquipoDTO> ordenados = new SortedList<>(filtrados);
+        ordenados.comparatorProperty().bind(tblTeams.comparatorProperty());
+        tblTeams.setItems(ordenados);
+
+        manejarSeleccionTabla();
+
+        cargarEquipos();
+        setMode(Mode.NUEVO);
+        actualizarContador();
+    }
+
+    private void cargarEquipos() {
+        /*if (data.isEmpty()) {
+            data.add(new EquipoDTO(secuenciaId.getAndIncrement(), "Manchester United", "Manchester", "Old Trafford", 1878));
+            data.add(new EquipoDTO(secuenciaId.getAndIncrement(), "Liverpool", "Liverpool", "Anfield", 1892));
+            data.add(new EquipoDTO(secuenciaId.getAndIncrement(), "Arsenal", "London", "Emirates Stadium", 1886));
+        }
+        actualizarContador();*/
+        try {
+            data.setAll(logica.cargarEquipos()); // Se cargan los equipos desde el archivo XML
+            secuenciaId.set(logica.obtenerSiguienteId(data)); // Se ajusta la secuencia para no repetir IDs
+            actualizarContador();
+        } catch (Exception e) {
+            mostrarErrorUsuario("Error al cargar equipos", e);
+        }
+    }
+
+    private void construirDatosFormulario(EquipoDTO equipo) {
+        txtId.setText(String.valueOf(equipo.getIdEquipo()));
+        txtName.setText(equipo.getNombre());
+        txtCity.setText(equipo.getCiudad());
+        txtStadium.setText(equipo.getEstadio());
+        txtFoundedYear.setText(String.valueOf(equipo.getAnioFundacion()));
+    }
+
+    private void limpiarFormulario() {
+        txtId.clear();
+        txtName.clear();
+        txtCity.clear();
+        txtStadium.clear();
+        txtFoundedYear.clear();
+    }
+
+    private void setMode(Mode mode) {
+        this.mode = mode;
+        lblMode.setText(mode == Mode.NUEVO ? "Modo: Nuevo" : "Modo: Edición");
+    }
+
+    @FXML
+    private void buscar() {
+        String cadenaBusqueda = txtSearch.getText() == null ? "" : txtSearch.getText().toLowerCase().trim();
+
+        filtrados.setPredicate(e -> {
+            if (cadenaBusqueda.isEmpty()) return true;
+            return e.getNombre().toLowerCase().contains(cadenaBusqueda)
+                    || e.getCiudad().toLowerCase().contains(cadenaBusqueda)
+                    || e.getEstadio().toLowerCase().contains(cadenaBusqueda);
+        });
+
+        actualizarContador();
+    }
+
+    @FXML
+    private void refrescar() {
+        txtSearch.clear();
+        filtrados.setPredicate(e -> true);
+        actualizarContador();
+    }
+
+    @FXML
+    private void crear() {
+        setMode(Mode.NUEVO);
+        tblTeams.getSelectionModel().clearSelection();
+        limpiarFormulario();
+        txtName.requestFocus();
+    }
+
+    @FXML
+    private void guardar() {
+
+        if (mode != Mode.NUEVO) return;
+
+        String error = validarFormulario();
+        if (error != null) return;
+
+        boolean existe = data.stream()
+                .anyMatch(e -> e.getNombre().equalsIgnoreCase(txtName.getText().trim()));
+
+        if (existe) return;
+
+        EquipoDTO nuevoEquipo = new EquipoDTO();
+        nuevoEquipo.setIdEquipo(secuenciaId.getAndIncrement());
+        nuevoEquipo.setNombre(txtName.getText().trim());
+        nuevoEquipo.setCiudad(txtCity.getText().trim());
+        nuevoEquipo.setEstadio(txtStadium.getText().trim());
+        nuevoEquipo.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
+
+        data.add(nuevoEquipo);
+
+        // Se guarda el estado actual en XML
+        try {
+            logica.guardarEquipos(data);
+        } catch (Exception e) {
+            mostrarErrorUsuario("Error al guardar en XML", e);
+        }
+
+        actualizarContador();
+        tblTeams.getSelectionModel().select(nuevoEquipo);
+        setMode(Mode.EDICION);
+        construirDatosFormulario(nuevoEquipo);
+    }
+
+    @FXML
+    private void actualizar() {
+        try {
+            if (mode != Mode.EDICION) return;
+
+            EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
+            if (seleccionado == null) throw new Exception("Debe selecccionar un equipo");
+
+            String error = validarFormulario();
+            if (error != null) throw new Exception(error); //Aqui debemos agregar un try-catch para que los errores se muestren
+
+            seleccionado.setNombre(txtName.getText().trim());
+            seleccionado.setCiudad(txtCity.getText().trim());
+            seleccionado.setEstadio(txtStadium.getText().trim());
+            seleccionado.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
+
+            //Nos falta una llamada a la lógica para que actualice los contenidos del equipo
+
+            tblTeams.refresh();
+
+            try {
+                logica.guardarEquipos(data);
+            } catch (Exception e) {
+                mostrarErrorUsuario("Error al guardar actualización en XML", e);
+            }
+
+            setMode(Mode.NUEVO);
+            tblTeams.getSelectionModel().clearSelection();
+            limpiarFormulario();
+            actualizarContador();
+        }
+        catch (Exception e) {
+            mostrarErrorUsuario("Error al actualizar", e);
+        }
+    }
+
+    private void manejarSeleccionTabla()
+    {
+        tblTeams.getSelectionModel().selectedItemProperty().addListener(
+                (obs, old, equipo) -> {
+                    if(equipo != null){
+                        setMode(Mode.EDICION);
+                        construirDatosFormulario(equipo);
+                    }
+                }
+        );
+    }
+
+    @FXML
+    private void limpiar() {
+        limpiarFormulario();
+    }
+
+    @FXML
+    private void eliminar() {
+        try {
+            EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
+            if (seleccionado == null) return;
+
+            data.remove(seleccionado);
+
+            // Se guarda el estado actual en XML después de eliminar
+            try {
+                logica.guardarEquipos(data);
+            } catch (Exception e) {
+                mostrarErrorUsuario("Error al guardar eliminación en XML", e);
+            }
+
+            tblTeams.getSelectionModel().clearSelection();
+            limpiarFormulario();
+            setMode(Mode.NUEVO);
+            actualizarContador();
+        }
+        catch (Exception e) {
+            mostrarErrorUsuario("Error al eliminar", e);
+        }
+    }
+
+    private void actualizarContador() {
+        lblCount.setText(filtrados.size() + " equipos");
+    }
+
+    private String validarFormulario() {
+
+        if (txtName.getText() == null || txtName.getText().trim().length() < 3)
+            return "Nombre inválido";
+
+        if (txtCity.getText() == null || txtCity.getText().trim().length() < 2)
+            return "Ciudad inválida";
+
+        if (txtStadium.getText() == null || txtStadium.getText().trim().length() < 3)
+            return "Estadio inválido";
+
+        try {
+            int anio = Integer.parseInt(txtFoundedYear.getText().trim());
+            if (anio < 1800 || anio > 2100) return "Año inválido";
+        } catch (Exception e) {
+            return "Año inválido";
+        }
+
+        return null;
+    }
+
+    private void mostrarErrorUsuario(String titulo, Exception e)
+    {
+        Alert alerta = new Alert(Alert.AlertType.ERROR);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText("Ocurrió un problema");
+        alerta.setContentText(e.getMessage() != null ? e.getMessage() : "Error inesperado. Contacte al administrador");
+
+        TextArea detalle = new TextArea();
+        detalle.setEditable(false);
+        detalle.setWrapText(true);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(e.toString()).append("\n\n");
+        for(StackTraceElement ste : e.getStackTrace())
+        {
+            sb.append("en: ").append(ste.toString()).append("\n");
+        }
+        detalle.setText(sb.toString());
+
+        TitledPane tp = new TitledPane("Detalle técnico", detalle);
+        tp.setExpanded(false);
+
+        VBox contenido = new VBox(10, new Label("Se encontró un error. Por favor, verifique el detalle técnico a continuación"), tp);
+        contenido.setMaxWidth(Double.MAX_VALUE);
+
+        alerta.getDialogPane().setExpandableContent(contenido);
+        alerta.getDialogPane().setExpanded(false);
+
+        alerta.showAndWait();
+    }
+}

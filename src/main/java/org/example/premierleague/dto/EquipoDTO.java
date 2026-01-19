@@ -1,0 +1,115 @@
+package org.example.premierleague.dto;
+
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+
+public class EquipoDTO {
+
+    private final IntegerProperty idEquipo = new SimpleIntegerProperty(this, "idEquipo", 0);
+    private final StringProperty nombre = new SimpleStringProperty(this, "nombre", "");
+    private final StringProperty ciudad = new SimpleStringProperty(this, "ciudad", "");
+    private final StringProperty estadio = new SimpleStringProperty(this, "estadio", "");
+    private final IntegerProperty anioFundacion = new SimpleIntegerProperty(this, "anioFundacion", 0);
+
+    public EquipoDTO() {
+    }
+
+    public EquipoDTO(int idEquipo,
+                     String nombre,
+                     String ciudad,
+                     String estadio,
+                     int anioFundacion) {
+        setIdEquipo(idEquipo);
+        setNombre(nombre);
+        setCiudad(ciudad);
+        setEstadio(estadio);
+        setAnioFundacion(anioFundacion);
+    }
+
+    /* ==========================
+       ID EQUIPO
+       ========================== */
+
+    public int getIdEquipo() {
+        return idEquipo.get();
+    }
+
+    public void setIdEquipo(int idEquipo) {
+        this.idEquipo.set(idEquipo);
+    }
+
+    public IntegerProperty idEquipoProperty() {
+        return idEquipo;
+    }
+
+    /* ==========================
+       NOMBRE
+       ========================== */
+
+    public String getNombre() {
+        return nombre.get();
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre.set(nombre);
+    }
+
+    public StringProperty nombreProperty() {
+        return nombre;
+    }
+
+    /* ==========================
+       CIUDAD
+       ========================== */
+
+    public String getCiudad() {
+        return ciudad.get();
+    }
+
+    public void setCiudad(String ciudad) {
+        this.ciudad.set(ciudad);
+    }
+
+    public StringProperty ciudadProperty() {
+        return ciudad;
+    }
+
+    /* ==========================
+       ESTADIO
+       ========================== */
+
+    public String getEstadio() {
+        return estadio.get();
+    }
+
+    public void setEstadio(String estadio) {
+        this.estadio.set(estadio);
+    }
+
+    public StringProperty estadioProperty() {
+        return estadio;
+    }
+
+    /* ==========================
+       AÑO DE FUNDACIÓN
+       ========================== */
+
+    public int getAnioFundacion() {
+        return anioFundacion.get();
+    }
+
+    public void setAnioFundacion(int anioFundacion) {
+        this.anioFundacion.set(anioFundacion);
+    }
+
+    public IntegerProperty anioFundacionProperty() {
+        return anioFundacion;
+    }
+
+    @Override
+    public String toString() {
+        return nombre.get() + " (" + ciudad.get() + ")";
+    }
+}
