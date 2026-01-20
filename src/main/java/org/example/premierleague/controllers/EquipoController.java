@@ -134,18 +134,39 @@ public class EquipoController {
         if (mode != Mode.NUEVO) return;
 
         String error = validarFormulario();
-        if (error != null) return;
+        if (error != null) {
+            mostrarErrorValidacion("Error de validación", error);
+            return;
+        }
 
-        boolean existe = data.stream()
-                .anyMatch(e -> e.getNombre().equalsIgnoreCase(txtName.getText().trim()));
+        String nombreIngresado = txtName.getText().trim();
+        String estadioIngresado = txtStadium.getText().trim();
 
-        if (existe) return;
+        // Verificar duplicados de nombre (case-insensitive)
+        if (logica.existeEquipoConNombre(data, nombreIngresado, null)) {
+            mostrarErrorDuplicado("Nombre duplicado", 
+                "Ya existe un equipo con el nombre: \"" + nombreIngresado + "\"\n\n" +
+                "Los nombres de equipos son case-insensitive (Liverpool, liverPool, LIVERPOOL se consideran iguales).\n\n" +
+                "Por favor, corrija el nombre del equipo.");
+            txtName.requestFocus();
+            return;
+        }
+
+        // Verificar duplicados de estadio
+        if (logica.existeEquipoConEstadio(data, estadioIngresado, null)) {
+            mostrarErrorDuplicado("Estadio duplicado", 
+                "Ya existe un equipo con el estadio: \"" + estadioIngresado + "\"\n\n" +
+                "Cada estadio debe ser único.\n\n" +
+                "Por favor, corrija el nombre del estadio.");
+            txtStadium.requestFocus();
+            return;
+        }
 
         EquipoDTO nuevoEquipo = new EquipoDTO();
         nuevoEquipo.setIdEquipo(secuenciaId.getAndIncrement());
-        nuevoEquipo.setNombre(txtName.getText().trim());
+        nuevoEquipo.setNombre(nombreIngresado);
         nuevoEquipo.setCiudad(txtCity.getText().trim());
-        nuevoEquipo.setEstadio(txtStadium.getText().trim());
+        nuevoEquipo.setEstadio(estadioIngresado);
         nuevoEquipo.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
 
         data.add(nuevoEquipo);
@@ -169,17 +190,44 @@ public class EquipoController {
             if (mode != Mode.EDICION) return;
 
             EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
-            if (seleccionado == null) throw new Exception("Debe selecccionar un equipo");
+            if (seleccionado == null) {
+                mostrarErrorValidacion("Error", "Debe seleccionar un equipo para actualizar");
+                return;
+            }
 
             String error = validarFormulario();
-            if (error != null) throw new Exception(error); //Aqui debemos agregar un try-catch para que los errores se muestren
+            if (error != null) {
+                mostrarErrorValidacion("Error de validación", error);
+                return;
+            }
 
-            seleccionado.setNombre(txtName.getText().trim());
+            String nombreIngresado = txtName.getText().trim();
+            String estadioIngresado = txtStadium.getText().trim();
+
+            // Verificar duplicados de nombre (case-insensitive), excluyendo el equipo actual
+            if (logica.existeEquipoConNombre(data, nombreIngresado, seleccionado)) {
+                mostrarErrorDuplicado("Nombre duplicado", 
+                    "Ya existe otro equipo con el nombre: \"" + nombreIngresado + "\"\n\n" +
+                    "Los nombres de equipos son case-insensitive (Liverpool, liverPool, LIVERPOOL se consideran iguales).\n\n" +
+                    "Por favor, corrija el nombre del equipo.");
+                txtName.requestFocus();
+                return;
+            }
+
+            // Verificar duplicados de estadio, excluyendo el equipo actual
+            if (logica.existeEquipoConEstadio(data, estadioIngresado, seleccionado)) {
+                mostrarErrorDuplicado("Estadio duplicado", 
+                    "Ya existe otro equipo con el estadio: \"" + estadioIngresado + "\"\n\n" +
+                    "Cada estadio debe ser único.\n\n" +
+                    "Por favor, corrija el nombre del estadio.");
+                txtStadium.requestFocus();
+                return;
+            }
+
+            seleccionado.setNombre(nombreIngresado);
             seleccionado.setCiudad(txtCity.getText().trim());
-            seleccionado.setEstadio(txtStadium.getText().trim());
+            seleccionado.setEstadio(estadioIngresado);
             seleccionado.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
-
-            //Nos falta una llamada a la lógica para que actualice los contenidos del equipo
 
             tblTeams.refresh();
 
@@ -295,5 +343,31 @@ public class EquipoController {
         alerta.getDialogPane().setExpanded(false);
 
         alerta.showAndWait();
+    }
+
+    /**
+     * Muestra un diálogo de error para duplicados.
+     * Permite al usuario presionar "Ok" para volver al formulario y corregir el error.
+     */
+    private void mostrarErrorDuplicado(String titulo, String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText("Equipo duplicado detectado");
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+        // El usuario puede corregir el error después de presionar "Ok"
+    }
+
+    /**
+     * Muestra un diálogo de error para validaciones del formulario.
+     * Permite al usuario presionar "Ok" para volver al formulario y corregir el error.
+     */
+    private void mostrarErrorValidacion(String titulo, String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.WARNING);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText("Datos inválidos");
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+        // El usuario puede corregir el error después de presionar "Ok"
     }
 }
