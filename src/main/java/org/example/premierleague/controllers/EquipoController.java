@@ -142,23 +142,32 @@ public class EquipoController {
         String nombreIngresado = txtName.getText().trim();
         String estadioIngresado = txtStadium.getText().trim();
 
-        // Verificar duplicados de nombre (case-insensitive)
-        if (logica.existeEquipoConNombre(data, nombreIngresado, null)) {
-            mostrarErrorDuplicado("Nombre duplicado", 
-                "Ya existe un equipo con el nombre: \"" + nombreIngresado + "\"\n\n" +
-                "Los nombres de equipos son case-insensitive (Liverpool, liverPool, LIVERPOOL se consideran iguales).\n\n" +
-                "Por favor, corrija el nombre del equipo.");
-            txtName.requestFocus();
-            return;
-        }
+        // Verificar ambos duplicados antes de mostrar errores
+        boolean nombreDuplicado = logica.existeEquipoConNombre(data, nombreIngresado, null);
+        boolean estadioDuplicado = logica.existeEquipoConEstadio(data, estadioIngresado, null);
 
-        // Verificar duplicados de estadio
-        if (logica.existeEquipoConEstadio(data, estadioIngresado, null)) {
-            mostrarErrorDuplicado("Estadio duplicado", 
-                "Ya existe un equipo con el estadio: \"" + estadioIngresado + "\"\n\n" +
-                "Cada estadio debe ser único.\n\n" +
-                "Por favor, corrija el nombre del estadio.");
-            txtStadium.requestFocus();
+        // Si hay errores, construir mensaje combinado y mostrarlo
+        if (nombreDuplicado || estadioDuplicado) {
+            StringBuilder mensaje = new StringBuilder();
+            
+            if (nombreDuplicado && estadioDuplicado) {
+                mensaje.append("Se encontraron los siguientes errores:\n\n");
+                mensaje.append("• Ya existe un equipo con el nombre: \"").append(nombreIngresado).append("\"\n");
+                mensaje.append("• Ya existe un equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
+                mensaje.append("Por favor, corrija ambos campos.");
+                mostrarErrorDuplicado("Errores de duplicados", mensaje.toString());
+                txtName.requestFocus(); // Enfocar el primer campo con error
+            } else if (nombreDuplicado) {
+                mensaje.append("Ya existe un equipo con el nombre: \"").append(nombreIngresado).append("\"\n\n");
+                mensaje.append("Por favor, corrija el nombre del equipo.");
+                mostrarErrorDuplicado("Nombre duplicado", mensaje.toString());
+                txtName.requestFocus();
+            } else {
+                mensaje.append("Ya existe un equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
+                mensaje.append("Por favor, corrija el nombre del estadio.");
+                mostrarErrorDuplicado("Estadio duplicado", mensaje.toString());
+                txtStadium.requestFocus();
+            }
             return;
         }
 
@@ -204,23 +213,32 @@ public class EquipoController {
             String nombreIngresado = txtName.getText().trim();
             String estadioIngresado = txtStadium.getText().trim();
 
-            // Verificar duplicados de nombre (case-insensitive), excluyendo el equipo actual
-            if (logica.existeEquipoConNombre(data, nombreIngresado, seleccionado)) {
-                mostrarErrorDuplicado("Nombre duplicado", 
-                    "Ya existe otro equipo con el nombre: \"" + nombreIngresado + "\"\n\n" +
-                    "Los nombres de equipos son case-insensitive (Liverpool, liverPool, LIVERPOOL se consideran iguales).\n\n" +
-                    "Por favor, corrija el nombre del equipo.");
-                txtName.requestFocus();
-                return;
-            }
+            // Verificar ambos duplicados antes de mostrar errores, excluyendo el equipo actual
+            boolean nombreDuplicado = logica.existeEquipoConNombre(data, nombreIngresado, seleccionado);
+            boolean estadioDuplicado = logica.existeEquipoConEstadio(data, estadioIngresado, seleccionado);
 
-            // Verificar duplicados de estadio, excluyendo el equipo actual
-            if (logica.existeEquipoConEstadio(data, estadioIngresado, seleccionado)) {
-                mostrarErrorDuplicado("Estadio duplicado", 
-                    "Ya existe otro equipo con el estadio: \"" + estadioIngresado + "\"\n\n" +
-                    "Cada estadio debe ser único.\n\n" +
-                    "Por favor, corrija el nombre del estadio.");
-                txtStadium.requestFocus();
+            // Si hay errores, construir mensaje combinado y mostrarlo
+            if (nombreDuplicado || estadioDuplicado) {
+                StringBuilder mensaje = new StringBuilder();
+                
+                if (nombreDuplicado && estadioDuplicado) {
+                    mensaje.append("Se encontraron los siguientes errores:\n\n");
+                    mensaje.append("• Ya existe otro equipo con el nombre: \"").append(nombreIngresado).append("\"\n");
+                    mensaje.append("• Ya existe otro equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
+                    mensaje.append("Por favor, corrija ambos campos.");
+                    mostrarErrorDuplicado("Errores de duplicados", mensaje.toString());
+                    txtName.requestFocus(); // Enfocar el primer campo con error
+                } else if (nombreDuplicado) {
+                    mensaje.append("Ya existe otro equipo con el nombre: \"").append(nombreIngresado).append("\"\n\n");
+                    mensaje.append("Por favor, corrija el nombre del equipo.");
+                    mostrarErrorDuplicado("Nombre duplicado", mensaje.toString());
+                    txtName.requestFocus();
+                } else {
+                    mensaje.append("Ya existe otro equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
+                    mensaje.append("Por favor, corrija el nombre del estadio.");
+                    mostrarErrorDuplicado("Estadio duplicado", mensaje.toString());
+                    txtStadium.requestFocus();
+                }
                 return;
             }
 
