@@ -7,4 +7,11 @@
     <estadio>Old Trafford</estadio>
     <anioFundacion>1878</anioFundacion>
   </equipo>
+  <equipo>
+    <idEquipo>2</idEquipo>
+    <nombre>Liverpool</nombre>
+    <ciudad>Liverpool</ciudad>
+    <estadio>Anfiedl</estadio>
+    <anioFundacion>1899</anioFundacion>
+  </equipo>
 </equipos>
