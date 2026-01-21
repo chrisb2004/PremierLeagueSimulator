@@ -65,17 +65,9 @@
             </Button>
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <Button fx:id="btnDisminuirSim" mnemonicParsing="false" onAction="#disminuirJornadasASimular" style="-fx-background-color: #006aff;" text="&lt;" textFill="WHITE">
+                  <Label fx:id="lblSimJornada" prefHeight="17.0" prefWidth="35.0" text="1/38">
                      <HBox.margin>
-                        <Insets right="5.0" />
-                     </HBox.margin>
-                     <padding>
-                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
-                     </padding>
-                  </Button>
-                  <Label fx:id="lblSimJornada" text="1/38">
-                     <HBox.margin>
-                        <Insets right="15.0" top="10.0" />
+                        <Insets top="10.0" />
                      </HBox.margin>
                   </Label>
                   <Button fx:id="btnAumentarSim" mnemonicParsing="false" onAction="#aumentarJornadasASimular" style="-fx-background-color: #006aff;" text="&gt;" textFill="WHITE">
