@@ -1,17 +1,143 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <equipos>
   <equipo>
-    <idEquipo>335</idEquipo>
-    <nombre>Liverpool</nombre>
-    <ciudad>Liverpool</ciudad>
-    <estadio>Anfield</estadio>
+    <idEquipo>653</idEquipo>
+    <nombre>Arsenal</nombre>
+    <ciudad>London</ciudad>
+    <estadio>Emirates Stadium</estadio>
+    <anioFundacion>1886</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>116</idEquipo>
+    <nombre>Aston Villa</nombre>
+    <ciudad>Birmingham</ciudad>
+    <estadio>Villa Park</estadio>
+    <anioFundacion>1874</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>845</idEquipo>
+    <nombre>AFC Bournemouth</nombre>
+    <ciudad>Bournemouth</ciudad>
+    <estadio>Vitality Stadium</estadio>
     <anioFundacion>1899</anioFundacion>
   </equipo>
   <equipo>
-    <idEquipo>915</idEquipo>
+    <idEquipo>788</idEquipo>
+    <nombre>Brentford</nombre>
+    <ciudad>London</ciudad>
+    <estadio>Gtech Community Stadium</estadio>
+    <anioFundacion>1901</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>856</idEquipo>
+    <nombre>Brighton &amp; Hove Albion</nombre>
+    <ciudad>Falmer</ciudad>
+    <estadio>American Express Stadium</estadio>
+    <anioFundacion>1901</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>743</idEquipo>
+    <nombre>Burnley</nombre>
+    <ciudad>Burnley</ciudad>
+    <estadio>Turf Moor</estadio>
+    <anioFundacion>1882</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>398</idEquipo>
+    <nombre>Chelsea</nombre>
+    <ciudad>London</ciudad>
+    <estadio>Stamford Bridge</estadio>
+    <anioFundacion>1905</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>706</idEquipo>
+    <nombre>Crystal Palace</nombre>
+    <ciudad>London</ciudad>
+    <estadio>Selhurst Park</estadio>
+    <anioFundacion>1905</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>162</idEquipo>
     <nombre>Everton</nombre>
     <ciudad>Liverpool</ciudad>
-    <estadio>no se</estadio>
-    <anioFundacion>1899</anioFundacion>
+    <estadio>Hill Dickinson Stadium</estadio>
+    <anioFundacion>1878</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>919</idEquipo>
+    <nombre>Fulham</nombre>
+    <ciudad>London</ciudad>
+    <estadio>Craven Cottage</estadio>
+    <anioFundacion>1879</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>857</idEquipo>
+    <nombre>Leeds United</nombre>
+    <ciudad>Leeds</ciudad>
+    <estadio>Elland Road</estadio>
+    <anioFundacion>1919</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>573</idEquipo>
+    <nombre>Liverpool</nombre>
+    <ciudad>Liverpool</ciudad>
+    <estadio>Anfield</estadio>
+    <anioFundacion>1892</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>514</idEquipo>
+    <nombre>Manchester City</nombre>
+    <ciudad>Manchester</ciudad>
+    <estadio>Etihad Stadium</estadio>
+    <anioFundacion>1880</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>641</idEquipo>
+    <nombre>Manchester United</nombre>
+    <ciudad>Manchester</ciudad>
+    <estadio>Old Trafford</estadio>
+    <anioFundacion>1878</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>917</idEquipo>
+    <nombre>Newcastle United</nombre>
+    <ciudad>Newcastle upon Tyde</ciudad>
+    <estadio>St James' Park</estadio>
+    <anioFundacion>1892</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>699</idEquipo>
+    <nombre>Nottingham Forest</nombre>
+    <ciudad>West Bridgford</ciudad>
+    <estadio>City Ground</estadio>
+    <anioFundacion>1865</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>225</idEquipo>
+    <nombre>Sunderland</nombre>
+    <ciudad>Sunderland</ciudad>
+    <estadio>Stadium of Light</estadio>
+    <anioFundacion>1879</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>905</idEquipo>
+    <nombre>Tottenham Hotspur</nombre>
+    <ciudad>London</ciudad>
+    <estadio>Tottenham Hotspur Stadium</estadio>
+    <anioFundacion>1882</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>218</idEquipo>
+    <nombre>West Ham United</nombre>
+    <ciudad>London</ciudad>
+    <estadio>London Stadium</estadio>
+    <anioFundacion>1895</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>258</idEquipo>
+    <nombre>Wolverhampton Wanderers</nombre>
+    <ciudad>Wolverhampton</ciudad>
+    <estadio>Molineux Stadium</estadio>
+    <anioFundacion>1877</anioFundacion>
   </equipo>
 </equipos>
