@@ -34,7 +34,14 @@
             <TextField fx:id="txtSearch" promptText="Buscar equipo..." />
             <Button onAction="#buscar" text="Buscar" />
             <Button onAction="#refrescar" text="Refrescar" />
-            <Button mnemonicParsing="false" text="Ver tabla de posiciones" onAction="#irATablaPosiciones"/>
+          <Button mnemonicParsing="false" text="Ver tabla de posiciones" onAction="#irATablaPosiciones">
+            <padding>
+               <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
+            </padding>
+            <HBox.margin>
+               <Insets left="20.0" />
+            </HBox.margin>
+         </Button>
         </HBox>
     </top>
 
