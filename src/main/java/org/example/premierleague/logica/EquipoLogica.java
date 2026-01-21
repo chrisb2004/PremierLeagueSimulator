@@ -3,7 +3,10 @@ package org.example.premierleague.logica;
 import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.dto.EquipoDTO;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class EquipoLogica {
 
@@ -85,5 +88,39 @@ public class EquipoLogica {
         }
         
         return false;
+    }
+
+    /**
+     * Genera un ID aleatorio de 3 dígitos (100-999) que no exista ya en la lista.
+     * @throws IllegalStateException si no hay IDs disponibles
+     */
+    public int generarIdAleatorio3Digitos(List<EquipoDTO> equipos) {
+        Set<Integer> usados = new HashSet<>();
+        for (EquipoDTO e : equipos) {
+            usados.add(e.getIdEquipo());
+        }
+
+        // En el peor caso hay 900 IDs posibles (100..999)
+        if (usados.size() >= 900) {
+            throw new IllegalStateException("No hay IDs disponibles (100-999) para asignar.");
+        }
+
+        int intentos = 0;
+        while (intentos < 2000) {
+            int id = ThreadLocalRandom.current().nextInt(100, 1000);
+            if (!usados.contains(id)) {
+                return id;
+            }
+            intentos++;
+        }
+
+        // Fallback determinístico si hubo demasiadas colisiones aleatorias
+        for (int id = 100; id <= 999; id++) {
+            if (!usados.contains(id)) {
+                return id;
+            }
+        }
+
+        throw new IllegalStateException("No se pudo generar un ID único (100-999).");
     }
 }

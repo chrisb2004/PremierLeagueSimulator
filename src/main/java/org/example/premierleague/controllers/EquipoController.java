@@ -5,16 +5,19 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.logica.EquipoLogica;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 public class EquipoController {
 
+    @FXML private BorderPane rootPane;
     @FXML private TableView<EquipoDTO> tblTeams;
     @FXML private TableColumn<EquipoDTO, Number> colId;
     @FXML private TableColumn<EquipoDTO, String> colName;
@@ -35,8 +38,6 @@ public class EquipoController {
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
     private final EquipoLogica logica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
     private FilteredList<EquipoDTO> filtrados;
-
-    private final AtomicInteger secuenciaId = new AtomicInteger(1);
 
     private enum Mode { NUEVO, EDICION }
     private Mode mode = Mode.NUEVO;
@@ -71,7 +72,6 @@ public class EquipoController {
         actualizarContador();*/
         try {
             data.setAll(logica.cargarEquipos()); // Se cargan los equipos desde el archivo XML
-            secuenciaId.set(logica.obtenerSiguienteId(data)); // Se ajusta la secuencia para no repetir IDs
             actualizarContador();
         } catch (Exception e) {
             mostrarErrorUsuario("Error al cargar equipos", e);
@@ -172,7 +172,7 @@ public class EquipoController {
         }
 
         EquipoDTO nuevoEquipo = new EquipoDTO();
-        nuevoEquipo.setIdEquipo(secuenciaId.getAndIncrement());
+        nuevoEquipo.setIdEquipo(logica.generarIdAleatorio3Digitos(data));
         nuevoEquipo.setNombre(nombreIngresado);
         nuevoEquipo.setCiudad(txtCity.getText().trim());
         nuevoEquipo.setEstadio(estadioIngresado);
@@ -387,5 +387,23 @@ public class EquipoController {
         alerta.setContentText(mensaje);
         alerta.showAndWait();
         // El usuario puede corregir el error después de presionar "Ok"
+    }
+
+    @FXML
+    private void irATablaPosiciones() {
+        try {
+            cambiarEscena("tablaPosiciones-view.fxml", "Tabla de Posiciones - Premier League");
+        } catch (Exception e) {
+            mostrarErrorUsuario("Error al abrir tabla de posiciones", e);
+        }
+    }
+
+    private void cambiarEscena(String fxml, String titulo) throws Exception {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/premierleague/" + fxml));
+        Scene scene = new Scene(loader.load());
+        Stage stage = (Stage) rootPane.getScene().getWindow();
+        stage.setTitle(titulo);
+        stage.setScene(scene);
+        stage.show();
     }
 }
