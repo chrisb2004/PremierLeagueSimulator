@@ -16,6 +16,7 @@
         <columns>
             <TableColumn fx:id="colPosicion" prefWidth="95.0" text="#" />
             <TableColumn fx:id="colName" prefWidth="250.0" text="Nombre" />
+            <TableColumn fx:id="colGamesPlayed" prefWidth="90.0" text="P" />
             <TableColumn fx:id="colGoalsInFavor" prefWidth="90.0" text="GF" />
             <TableColumn fx:id="colGoalsAgainst" prefWidth="90.0" text="GA" />
             <TableColumn fx:id="colGoalDiff" prefWidth="90.0" text="GD" />

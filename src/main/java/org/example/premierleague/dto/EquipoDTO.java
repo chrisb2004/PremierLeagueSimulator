@@ -12,6 +12,13 @@ public class EquipoDTO {
     private final StringProperty ciudad = new SimpleStringProperty(this, "ciudad", "");
     private final StringProperty estadio = new SimpleStringProperty(this, "estadio", "");
     private final IntegerProperty anioFundacion = new SimpleIntegerProperty(this, "anioFundacion", 0);
+    
+    // Estadísticas
+    private final IntegerProperty partidosJugados = new SimpleIntegerProperty(this, "partidosJugados", 0);
+    private final IntegerProperty puntos = new SimpleIntegerProperty(this, "puntos", 0);
+    private final IntegerProperty golesAFavor = new SimpleIntegerProperty(this, "golesAFavor", 0);
+    private final IntegerProperty golesEnContra = new SimpleIntegerProperty(this, "golesEnContra", 0);
+    private final IntegerProperty diferenciaGoles = new SimpleIntegerProperty(this, "diferenciaGoles", 0);
 
     public EquipoDTO() {
     }
@@ -106,6 +113,76 @@ public class EquipoDTO {
 
     public IntegerProperty anioFundacionProperty() {
         return anioFundacion;
+    }
+
+    /* ==========================
+       ESTADÍSTICAS
+       ========================== */
+
+    public int getPartidosJugados() {
+        return partidosJugados.get();
+    }
+
+    public void setPartidosJugados(int partidosJugados) {
+        this.partidosJugados.set(partidosJugados);
+    }
+
+    public IntegerProperty partidosJugadosProperty() {
+        return partidosJugados;
+    }
+
+    public int getPuntos() {
+        return puntos.get();
+    }
+
+    public void setPuntos(int puntos) {
+        this.puntos.set(puntos);
+    }
+
+    public IntegerProperty puntosProperty() {
+        return puntos;
+    }
+
+    public int getGolesAFavor() {
+        return golesAFavor.get();
+    }
+
+    public void setGolesAFavor(int golesAFavor) {
+        this.golesAFavor.set(golesAFavor);
+        actualizarDiferenciaGoles();
+    }
+
+    public IntegerProperty golesAFavorProperty() {
+        return golesAFavor;
+    }
+
+    public int getGolesEnContra() {
+        return golesEnContra.get();
+    }
+
+    public void setGolesEnContra(int golesEnContra) {
+        this.golesEnContra.set(golesEnContra);
+        actualizarDiferenciaGoles();
+    }
+
+    public IntegerProperty golesEnContraProperty() {
+        return golesEnContra;
+    }
+
+    public int getDiferenciaGoles() {
+        return diferenciaGoles.get();
+    }
+
+    public void setDiferenciaGoles(int diferenciaGoles) {
+        this.diferenciaGoles.set(diferenciaGoles);
+    }
+
+    public IntegerProperty diferenciaGolesProperty() {
+        return diferenciaGoles;
+    }
+
+    private void actualizarDiferenciaGoles() {
+        diferenciaGoles.set(golesAFavor.get() - golesEnContra.get());
     }
 
     @Override

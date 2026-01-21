@@ -7,51 +7,49 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.JornadaController">
+<BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="943.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.JornadaController">
    <top>
       <HBox prefHeight="64.0" prefWidth="600.0" BorderPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER_LEFT" spacing="10">
                <children>
-                  <Button fx:id="btnAnterior" mnemonicParsing="false" onAction="#anteriorJornada" style="-fx-background-color: #006aff;" text="◀" textFill="WHITE">
+                  <Button fx:id="btnAnterior" mnemonicParsing="false" onAction="#anteriorJornada" style="-fx-background-color: #006aff;" text="&lt;" textFill="WHITE">
                      <HBox.margin>
-                        <Insets left="15.0" top="30.0" />
+                        <Insets left="15.0" />
                      </HBox.margin>
                      <font>
                         <Font size="14.0" />
                      </font>
                      <padding>
-                        <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
+                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                      </padding>
                   </Button>
-                  <Label fx:id="lblJornadaCounter" text="Jornada 1">
+                  <Label fx:id="lblJornadaCounter" prefHeight="20.0" prefWidth="68.0" text="Jornada 1">
                      <HBox.margin>
-                        <Insets top="30.0" />
+                        <Insets />
                      </HBox.margin>
                      <font>
                         <Font size="16.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnSiguiente" mnemonicParsing="false" onAction="#siguienteJornada" style="-fx-background-color: #006aff;" text="▶" textFill="WHITE">
+                  <Button fx:id="btnSiguiente" mnemonicParsing="false" onAction="#siguienteJornada" style="-fx-background-color: #006aff;" text="&gt;" textFill="WHITE">
                      <HBox.margin>
-                        <Insets top="30.0" />
+                        <Insets />
                      </HBox.margin>
                      <font>
                         <Font size="14.0" />
                      </font>
                      <padding>
-                        <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
+                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                      </padding>
                   </Button>
                </children>
             </HBox>
-            <Region prefHeight="63.0" prefWidth="210.0" />
             <Button mnemonicParsing="false" onAction="#irATablaPosiciones" style="-fx-background-color: #006aff;" text="Ver tabla de posiciones" textFill="WHITE">
                <HBox.margin>
-                  <Insets right="15.0" top="15.0" />
+                  <Insets left="15.0" right="15.0" top="15.0" />
                </HBox.margin>
                <padding>
                   <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
@@ -59,17 +57,50 @@
             </Button>
             <Button mnemonicParsing="false" onAction="#irAEquipos" style="-fx-background-color: #006aff;" text="Agregar / Editar equipos" textFill="WHITE">
                <HBox.margin>
-                  <Insets top="15.0" />
+                  <Insets right="15.0" top="15.0" />
                </HBox.margin>
                <padding>
                   <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                </padding>
             </Button>
+            <HBox prefHeight="100.0" prefWidth="200.0">
+               <children>
+                  <Button fx:id="btnDisminuirSim" mnemonicParsing="false" onAction="#disminuirJornadasASimular" style="-fx-background-color: #006aff;" text="&lt;" textFill="WHITE">
+                     <HBox.margin>
+                        <Insets right="5.0" />
+                     </HBox.margin>
+                     <padding>
+                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
+                     </padding>
+                  </Button>
+                  <Label fx:id="lblSimJornada" text="1/38">
+                     <HBox.margin>
+                        <Insets right="15.0" top="10.0" />
+                     </HBox.margin>
+                  </Label>
+                  <Button fx:id="btnAumentarSim" mnemonicParsing="false" onAction="#aumentarJornadasASimular" style="-fx-background-color: #006aff;" text="&gt;" textFill="WHITE">
+                     <HBox.margin>
+                        <Insets right="15.0" />
+                     </HBox.margin>
+                     <padding>
+                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
+                     </padding>
+                  </Button>
+                  <Button fx:id="btnSimular" mnemonicParsing="false" onAction="#simularJornadas" style="-fx-background-color: #006aff;" text="Simular jornada(s)" textFill="WHITE">
+                     <padding>
+                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
+                     </padding>
+                  </Button>
+               </children>
+               <HBox.margin>
+                  <Insets left="25.0" top="15.0" />
+               </HBox.margin>
+            </HBox>
          </children>
       </HBox>
    </top>
    <center>
-      <TableView fx:id="tblJornada" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+      <TableView fx:id="tblJornada" prefHeight="326.0" prefWidth="746.0" BorderPane.alignment="CENTER">
         <columns>
           <TableColumn fx:id="colEquipoCasa" prefWidth="215.0" text="Casa" />
           <TableColumn fx:id="colGolesCasa" prefWidth="75.0" text="Gol Casa" />

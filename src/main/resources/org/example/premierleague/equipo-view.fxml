@@ -52,10 +52,10 @@
 
     <!-- CENTER -->
     <center>
-        <SplitPane dividerPositions="0.6379011274934953">
+        <SplitPane dividerPositions="0.6131051752921536">
 
             <!-- TABLA -->
-            <VBox prefHeight="447.0" prefWidth="782.0" spacing="10">
+            <VBox prefHeight="447.0" prefWidth="740.0" spacing="10">
                 <padding>
                     <Insets bottom="10" left="10" right="10" top="10" />
                 </padding>
@@ -66,7 +66,7 @@
                     <Label fx:id="lblCount" text="0 equipo(s)" />
                 </HBox>
 
-                <TableView fx:id="tblTeams" prefHeight="400.0" prefWidth="756.0">
+                <TableView fx:id="tblTeams" prefHeight="400.0" prefWidth="716.0">
                     <columns>
                         <TableColumn fx:id="colId" prefWidth="60" text="ID" />
                         <TableColumn fx:id="colName" prefWidth="200" text="Nombre" />

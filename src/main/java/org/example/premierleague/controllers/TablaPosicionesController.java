@@ -13,41 +13,86 @@ import javafx.stage.Stage;
 import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.logica.EquipoLogica;
+import org.example.premierleague.logica.EstadisticasManager;
 
 import java.util.Comparator;
+import java.util.List;
 
 public class TablaPosicionesController {
     @FXML private BorderPane rootPane;
     @FXML private TableView<EquipoDTO> tblPosiciones;
     @FXML private TableColumn<EquipoDTO, Number> colPosicion;
     @FXML private TableColumn<EquipoDTO, String> colName;
+    @FXML private TableColumn<EquipoDTO, Number> colGamesPlayed;
+    @FXML private TableColumn<EquipoDTO, Number> colGoalsInFavor;
+    @FXML private TableColumn<EquipoDTO, Number> colGoalsAgainst;
+    @FXML private TableColumn<EquipoDTO, Number> colGoalDiff;
+    @FXML private TableColumn<EquipoDTO, Number> colPts;
 
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
     private final EquipoLogica logica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
+    private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
 
     @FXML
     public void initialize() {
-        // Nombre
-        colName.setCellValueFactory(c -> c.getValue().nombreProperty());
+        configurarColumnas();
+        cargarYActualizarTabla();
+    }
 
-        // Posición: 1..N según el orden (alfabético por nombre)
+    private void configurarColumnas() {
+        // Posición: 1..N según el orden (por puntos, GD, GF)
         colPosicion.setCellValueFactory(cell -> {
             int idx = tblPosiciones.getItems().indexOf(cell.getValue());
             return new ReadOnlyObjectWrapper<>(idx + 1);
         });
 
-        cargarOrdenado();
-        tblPosiciones.setItems(data);
+        // Nombre
+        colName.setCellValueFactory(c -> c.getValue().nombreProperty());
+
+        // Partidos jugados
+        colGamesPlayed.setCellValueFactory(c -> c.getValue().partidosJugadosProperty().asObject());
+
+        // Goles a favor
+        colGoalsInFavor.setCellValueFactory(c -> c.getValue().golesAFavorProperty().asObject());
+
+        // Goles en contra
+        colGoalsAgainst.setCellValueFactory(c -> c.getValue().golesEnContraProperty().asObject());
+
+        // Diferencia de goles
+        colGoalDiff.setCellValueFactory(c -> c.getValue().diferenciaGolesProperty().asObject());
+
+        // Puntos
+        colPts.setCellValueFactory(c -> c.getValue().puntosProperty().asObject());
     }
 
-    private void cargarOrdenado() {
+    private void cargarYActualizarTabla() {
         try {
-            data.setAll(logica.cargarEquipos());
-            data.sort(Comparator.comparing(
-                    e -> e.getNombre() == null ? "" : e.getNombre().trim().toLowerCase()
-            ));
+            // Cargar equipos base
+            List<EquipoDTO> equiposBase = logica.cargarEquipos();
+            
+            // Obtener equipos con estadísticas del manager
+            List<EquipoDTO> equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
+            
+            // Si no hay estadísticas inicializadas, inicializarlas
+            if (equiposConStats.isEmpty() && !equiposBase.isEmpty()) {
+                estadisticasManager.inicializarEstadisticas(equiposBase);
+                equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
+            }
+            
+            // Actualizar datos
+            data.setAll(equiposConStats);
+            
+            // Ordenar por: puntos (desc), diferencia de goles (desc), goles a favor (desc)
+            data.sort(Comparator
+                .comparing((EquipoDTO e) -> e.getPuntos()).reversed()
+                .thenComparing((EquipoDTO e) -> e.getDiferenciaGoles()).reversed()
+                .thenComparing((EquipoDTO e) -> e.getGolesAFavor()).reversed()
+            );
+            
+            tblPosiciones.setItems(data);
+            
         } catch (Exception e) {
-            // En este controlador mantenemos simple: si falla, la tabla queda vacía
+            // Si falla, la tabla queda vacía
             data.clear();
         }
     }
@@ -57,7 +102,6 @@ public class TablaPosicionesController {
         try {
             cambiarEscena("equipo-view.fxml", "Gestión de equipos - Premier League");
         } catch (Exception e) {
-            // Mostrar un alerta simple si falla
             e.printStackTrace();
         }
     }
@@ -78,5 +122,13 @@ public class TablaPosicionesController {
         stage.setTitle(titulo);
         stage.setScene(scene);
         stage.show();
+    }
+
+    /**
+     * Método público para actualizar la tabla cuando se simulan jornadas.
+     * Puede ser llamado desde otros controladores.
+     */
+    public void actualizarTabla() {
+        cargarYActualizarTabla();
     }
 }
