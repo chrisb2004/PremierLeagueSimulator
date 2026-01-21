@@ -65,7 +65,7 @@
             </Button>
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <Label fx:id="lblSimJornada" prefHeight="17.0" prefWidth="35.0" text="1/38">
+                  <Label fx:id="lblSimJornada" prefHeight="17.0" prefWidth="48.0" text="1/38">
                      <HBox.margin>
                         <Insets top="10.0" />
                      </HBox.margin>
