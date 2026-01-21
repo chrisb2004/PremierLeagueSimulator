@@ -224,23 +224,8 @@ public class JornadaController {
     }
 
     private void actualizarLabelSimulacion() {
-        // Show target jornada (independent from jornadaActual viewing)
-        // Find the first unsimulated jornada to show as reference
-        int primeraJornadaNoSimulada = 1;
-        while (primeraJornadaNoSimulada <= 38 && jornadasSimuladas.contains(primeraJornadaNoSimulada)) {
-            primeraJornadaNoSimulada++;
-        }
-        
-        if (primeraJornadaNoSimulada > 38) {
-            // All jornadas simulated
-            lblSimJornada.setText("38/38");
-        } else if (jornadaTarget == primeraJornadaNoSimulada) {
-            // Target is the first unsimulated, just show it
-            lblSimJornada.setText(jornadaTarget + "/38");
-        } else {
-            // Show range: first unsimulated → target
-            lblSimJornada.setText(primeraJornadaNoSimulada + " → " + jornadaTarget + "/38");
-        }
+        // Show target jornada (just the number, e.g., "2/38")
+        lblSimJornada.setText(jornadaTarget + "/38");
     }
 
     @FXML
