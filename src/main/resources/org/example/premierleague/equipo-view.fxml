@@ -29,7 +29,7 @@
                 <Label text="CRUD con JavaFX y Scene Builder" />
             </VBox>
 
-            <Region prefHeight="38.0" prefWidth="414.0" HBox.hgrow="ALWAYS" />
+            <Region prefHeight="38.0" prefWidth="389.0" HBox.hgrow="ALWAYS" />
 
             <TextField fx:id="txtSearch" promptText="Buscar equipo..." />
             <Button onAction="#buscar" text="Buscar" />
