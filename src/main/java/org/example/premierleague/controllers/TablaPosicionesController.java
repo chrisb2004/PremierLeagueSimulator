@@ -62,6 +62,15 @@ public class TablaPosicionesController {
         }
     }
 
+    @FXML
+    private void irAJornadas() {
+        try {
+            cambiarEscena("jornada-view.fxml", "Jornadas - Premier League");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private void cambiarEscena(String fxml, String titulo) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/premierleague/" + fxml));
         Scene scene = new Scene(loader.load());

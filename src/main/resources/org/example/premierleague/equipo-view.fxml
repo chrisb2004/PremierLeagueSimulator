@@ -42,7 +42,7 @@
                <Insets left="20.0" right="5.0" />
             </HBox.margin>
          </Button>
-          <Button mnemonicParsing="false" onAction="#irATablaPosiciones" style="-fx-background-color: #006aff;" text="Ver jornadas" textFill="WHITE">
+          <Button mnemonicParsing="false" onAction="#irAJornadas" style="-fx-background-color: #006aff;" text="Ver jornadas" textFill="WHITE">
             <padding>
                <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
             </padding>

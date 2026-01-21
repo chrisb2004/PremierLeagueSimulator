@@ -398,6 +398,15 @@ public class EquipoController {
         }
     }
 
+    @FXML
+    private void irAJornadas() {
+        try {
+            cambiarEscena("jornada-view.fxml", "Jornadas - Premier League");
+        } catch (Exception e) {
+            mostrarErrorUsuario("Error al abrir jornadas", e);
+        }
+    }
+
     private void cambiarEscena(String fxml, String titulo) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/premierleague/" + fxml));
         Scene scene = new Scene(loader.load());
