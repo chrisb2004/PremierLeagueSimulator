@@ -16,8 +16,10 @@ import org.example.premierleague.logica.EquipoLogica;
 import org.example.premierleague.logica.EstadisticasManager;
 import org.example.premierleague.logica.JornadaLogica;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 public class JornadaController {
 
@@ -37,7 +39,8 @@ public class JornadaController {
 
     private List<List<PartidoDTO>> todasLasJornadas;
     private int jornadaActual = 1; // Jornada actual (1-38)
-    private int jornadasASimular = 1; // Número de jornadas a simular (1-38)
+    private int jornadaTarget = 1; // Jornada objetivo a simular hasta (1-38)
+    private static final Set<Integer> jornadasSimuladas = new HashSet<>(); // Track which jornadas have been simulated (persistent across instances)
     private final EquipoLogica equipoLogica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
     private final JornadaLogica jornadaLogica = new JornadaLogica();
     private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
@@ -47,6 +50,25 @@ public class JornadaController {
     public void initialize() {
         configurarTabla();
         cargarEquiposYGenerarJornadas();
+        
+        // Check existing jornadas and mark as simulated if they have played matches
+        if (todasLasJornadas != null) {
+            for (int i = 0; i < todasLasJornadas.size(); i++) {
+                List<PartidoDTO> partidosJornada = todasLasJornadas.get(i);
+                boolean tienePartidosJugados = partidosJornada.stream().anyMatch(PartidoDTO::isJugado);
+                if (tienePartidosJugados) {
+                    jornadasSimuladas.add(i + 1); // jornada number is 1-based
+                }
+            }
+        }
+        
+        // Find the first unsimulated jornada or set to 1 if all are simulated
+        int primeraJornadaNoSimulada = 1;
+        while (primeraJornadaNoSimulada <= 38 && jornadasSimuladas.contains(primeraJornadaNoSimulada)) {
+            primeraJornadaNoSimulada++;
+        }
+        jornadaActual = primeraJornadaNoSimulada <= 38 ? primeraJornadaNoSimulada : 1;
+        jornadaTarget = jornadaActual;
         mostrarJornada(jornadaActual);
         actualizarLabelSimulacion();
     }
@@ -117,8 +139,11 @@ public class JornadaController {
             
             todasLasJornadas = jornadaLogica.generarJornadas(equipos);
             
-            // Inicializar estadísticas
-            estadisticasManager.inicializarEstadisticas(equipos);
+            // Inicializar estadísticas solo si no hay estadísticas existentes
+            // Esto preserva las estadísticas cuando se navega entre vistas
+            if (estadisticasManager.obtenerEquiposConEstadisticas().isEmpty()) {
+                estadisticasManager.inicializarEstadisticas(equipos);
+            }
             
         } catch (Exception e) {
             mostrarError("Error al cargar equipos", e.getMessage());
@@ -140,13 +165,19 @@ public class JornadaController {
         // Obtener los partidos de la jornada actual
         List<PartidoDTO> partidosJornada = todasLasJornadas.get(jornadaActual - 1);
         
-        // Actualizar tabla
+        // Actualizar tabla - create new observable list to trigger refresh
         ObservableList<PartidoDTO> datos = FXCollections.observableArrayList(partidosJornada);
         tblJornada.setItems(datos);
+        
+        // Force refresh of table cells
+        tblJornada.refresh();
 
         // Actualizar estado de botones de navegación
         btnAnterior.setDisable(jornadaActual <= 1);
         btnSiguiente.setDisable(jornadaActual >= todasLasJornadas.size());
+        
+        // Update simulation label
+        actualizarLabelSimulacion();
     }
 
     @FXML
@@ -165,22 +196,27 @@ public class JornadaController {
 
     @FXML
     private void aumentarJornadasASimular() {
-        if (jornadasASimular < 38) {
-            jornadasASimular++;
+        if (jornadaTarget < 38) {
+            jornadaTarget++;
             actualizarLabelSimulacion();
         }
     }
 
     @FXML
     private void disminuirJornadasASimular() {
-        if (jornadasASimular > 1) {
-            jornadasASimular--;
+        if (jornadaTarget > jornadaActual) {
+            jornadaTarget--;
             actualizarLabelSimulacion();
         }
     }
 
     private void actualizarLabelSimulacion() {
-        lblSimJornada.setText(jornadasASimular + "/38");
+        // Show current jornada and target jornada (e.g., "1 → 2/38" or "2/38" if current is 1)
+        if (jornadaActual == jornadaTarget) {
+            lblSimJornada.setText(jornadaActual + "/38");
+        } else {
+            lblSimJornada.setText(jornadaActual + " → " + jornadaTarget + "/38");
+        }
     }
 
     @FXML
@@ -190,13 +226,40 @@ public class JornadaController {
             return;
         }
 
-        Random random = new Random();
-        int jornadasSimuladas = 0;
-        int jornadaInicio = jornadaActual;
+        // Validate target jornada
+        if (jornadaTarget < jornadaActual) {
+            mostrarError("Error", "La jornada objetivo debe ser mayor o igual a la jornada actual.");
+            return;
+        }
 
-        // Simular las jornadas solicitadas
-        for (int i = 0; i < jornadasASimular && jornadaInicio + i <= todasLasJornadas.size(); i++) {
-            int numJornada = jornadaInicio + i;
+        if (jornadaTarget > todasLasJornadas.size()) {
+            mostrarError("Error", "La jornada objetivo no puede ser mayor a " + todasLasJornadas.size() + ".");
+            return;
+        }
+
+        // Check if any jornadas in the range have already been simulated
+        for (int numJornada = jornadaActual; numJornada <= jornadaTarget; numJornada++) {
+            if (jornadasSimuladas.contains(numJornada)) {
+                mostrarError("Error", "La jornada " + numJornada + " ya ha sido simulada. No se puede resimular.");
+                return;
+            }
+            
+            // Also check if any partido in the jornada has been played (double check)
+            List<PartidoDTO> partidosJornada = todasLasJornadas.get(numJornada - 1);
+            boolean tienePartidosJugados = partidosJornada.stream().anyMatch(PartidoDTO::isJugado);
+            if (tienePartidosJugados) {
+                // Mark as simulated if it has played matches
+                jornadasSimuladas.add(numJornada);
+                mostrarError("Error", "La jornada " + numJornada + " ya ha sido simulada. No se puede resimular.");
+                return;
+            }
+        }
+
+        Random random = new Random();
+        int jornadasSimuladasCount = 0;
+
+        // Simular todas las jornadas desde la actual hasta la target
+        for (int numJornada = jornadaActual; numJornada <= jornadaTarget; numJornada++) {
             List<PartidoDTO> partidosJornada = todasLasJornadas.get(numJornada - 1);
 
             // Simular cada partido de la jornada
@@ -214,18 +277,41 @@ public class JornadaController {
                 }
             }
 
-            jornadasSimuladas++;
+            // Mark jornada as simulated
+            jornadasSimuladas.add(numJornada);
+            jornadasSimuladasCount++;
         }
 
-        // Actualizar la vista de la jornada actual
+        // Update current jornada to the next unsimulated jornada
+        int siguienteJornadaNoSimulada = jornadaTarget + 1;
+        while (siguienteJornadaNoSimulada <= todasLasJornadas.size() && 
+               jornadasSimuladas.contains(siguienteJornadaNoSimulada)) {
+            siguienteJornadaNoSimulada++;
+        }
+        
+        if (siguienteJornadaNoSimulada <= todasLasJornadas.size()) {
+            jornadaActual = siguienteJornadaNoSimulada;
+            jornadaTarget = jornadaActual;
+        } else {
+            // All jornadas have been simulated
+            jornadaActual = jornadaTarget;
+        }
+
+        // Refresh the table view to show updated scores
         mostrarJornada(jornadaActual);
+        
+        // Force table refresh
+        tblJornada.refresh();
+        
+        // Update label
+        actualizarLabelSimulacion();
         
         // Notificar a la tabla de posiciones para que se actualice
         notificarActualizacionTablaPosiciones();
 
         // Mostrar mensaje de confirmación
         mostrarInfo("Simulación completada", 
-            "Se simularon " + jornadasSimuladas + " jornada(s) exitosamente.");
+            "Se simularon " + jornadasSimuladasCount + " jornada(s) exitosamente.");
     }
 
     private void notificarActualizacionTablaPosiciones() {
