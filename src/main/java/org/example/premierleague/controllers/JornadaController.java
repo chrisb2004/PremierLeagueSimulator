@@ -37,9 +37,9 @@ public class JornadaController {
     @FXML private Button btnDisminuirSim;
     @FXML private Button btnSimular;
 
-    private List<List<PartidoDTO>> todasLasJornadas;
-    private int jornadaActual = 1; // Jornada actual (1-38)
-    private int jornadaTarget = 1; // Jornada objetivo a simular hasta (1-38)
+    private static List<List<PartidoDTO>> todasLasJornadas; // Static to persist across controller instances
+    private int jornadaActual = 1; // Jornada actual (1-38) - for viewing
+    private int jornadaTarget = 1; // Jornada objetivo a simular hasta (1-38) - independent from jornadaActual
     private static final Set<Integer> jornadasSimuladas = new HashSet<>(); // Track which jornadas have been simulated (persistent across instances)
     private final EquipoLogica equipoLogica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
     private final JornadaLogica jornadaLogica = new JornadaLogica();
@@ -67,8 +67,13 @@ public class JornadaController {
         while (primeraJornadaNoSimulada <= 38 && jornadasSimuladas.contains(primeraJornadaNoSimulada)) {
             primeraJornadaNoSimulada++;
         }
-        jornadaActual = primeraJornadaNoSimulada <= 38 ? primeraJornadaNoSimulada : 1;
-        jornadaTarget = jornadaActual;
+        
+        // Initialize jornadaActual for viewing (start at 1, user can browse)
+        jornadaActual = 1;
+        
+        // Initialize jornadaTarget to first unsimulated jornada (for simulation)
+        jornadaTarget = primeraJornadaNoSimulada <= 38 ? primeraJornadaNoSimulada : 38;
+        
         mostrarJornada(jornadaActual);
         actualizarLabelSimulacion();
     }
@@ -137,7 +142,10 @@ public class JornadaController {
                 return;
             }
             
-            todasLasJornadas = jornadaLogica.generarJornadas(equipos);
+            // Only generate jornadas if they don't exist yet (persist across views)
+            if (todasLasJornadas == null || todasLasJornadas.isEmpty()) {
+                todasLasJornadas = jornadaLogica.generarJornadas(equipos);
+            }
             
             // Inicializar estadísticas solo si no hay estadísticas existentes
             // Esto preserva las estadísticas cuando se navega entre vistas
@@ -176,8 +184,7 @@ public class JornadaController {
         btnAnterior.setDisable(jornadaActual <= 1);
         btnSiguiente.setDisable(jornadaActual >= todasLasJornadas.size());
         
-        // Update simulation label
-        actualizarLabelSimulacion();
+        // Don't update simulation label when browsing - keep it independent
     }
 
     @FXML
@@ -204,18 +211,35 @@ public class JornadaController {
 
     @FXML
     private void disminuirJornadasASimular() {
-        if (jornadaTarget > jornadaActual) {
+        // Find the first unsimulated jornada
+        int primeraJornadaNoSimulada = 1;
+        while (primeraJornadaNoSimulada <= 38 && jornadasSimuladas.contains(primeraJornadaNoSimulada)) {
+            primeraJornadaNoSimulada++;
+        }
+        
+        if (jornadaTarget > primeraJornadaNoSimulada) {
             jornadaTarget--;
             actualizarLabelSimulacion();
         }
     }
 
     private void actualizarLabelSimulacion() {
-        // Show current jornada and target jornada (e.g., "1 → 2/38" or "2/38" if current is 1)
-        if (jornadaActual == jornadaTarget) {
-            lblSimJornada.setText(jornadaActual + "/38");
+        // Show target jornada (independent from jornadaActual viewing)
+        // Find the first unsimulated jornada to show as reference
+        int primeraJornadaNoSimulada = 1;
+        while (primeraJornadaNoSimulada <= 38 && jornadasSimuladas.contains(primeraJornadaNoSimulada)) {
+            primeraJornadaNoSimulada++;
+        }
+        
+        if (primeraJornadaNoSimulada > 38) {
+            // All jornadas simulated
+            lblSimJornada.setText("38/38");
+        } else if (jornadaTarget == primeraJornadaNoSimulada) {
+            // Target is the first unsimulated, just show it
+            lblSimJornada.setText(jornadaTarget + "/38");
         } else {
-            lblSimJornada.setText(jornadaActual + " → " + jornadaTarget + "/38");
+            // Show range: first unsimulated → target
+            lblSimJornada.setText(primeraJornadaNoSimulada + " → " + jornadaTarget + "/38");
         }
     }
 
@@ -226,9 +250,20 @@ public class JornadaController {
             return;
         }
 
-        // Validate target jornada
-        if (jornadaTarget < jornadaActual) {
-            mostrarError("Error", "La jornada objetivo debe ser mayor o igual a la jornada actual.");
+        // Find the first unsimulated jornada
+        int primeraJornadaNoSimulada = 1;
+        while (primeraJornadaNoSimulada <= 38 && jornadasSimuladas.contains(primeraJornadaNoSimulada)) {
+            primeraJornadaNoSimulada++;
+        }
+        
+        if (primeraJornadaNoSimulada > 38) {
+            mostrarError("Error", "Todas las jornadas ya han sido simuladas.");
+            return;
+        }
+        
+        // Validate target jornada - must be >= first unsimulated jornada
+        if (jornadaTarget < primeraJornadaNoSimulada) {
+            mostrarError("Error", "La jornada objetivo debe ser mayor o igual a la jornada " + primeraJornadaNoSimulada + " (primera jornada no simulada).");
             return;
         }
 
@@ -238,7 +273,7 @@ public class JornadaController {
         }
 
         // Check if any jornadas in the range have already been simulated
-        for (int numJornada = jornadaActual; numJornada <= jornadaTarget; numJornada++) {
+        for (int numJornada = primeraJornadaNoSimulada; numJornada <= jornadaTarget; numJornada++) {
             if (jornadasSimuladas.contains(numJornada)) {
                 mostrarError("Error", "La jornada " + numJornada + " ya ha sido simulada. No se puede resimular.");
                 return;
@@ -258,8 +293,8 @@ public class JornadaController {
         Random random = new Random();
         int jornadasSimuladasCount = 0;
 
-        // Simular todas las jornadas desde la actual hasta la target
-        for (int numJornada = jornadaActual; numJornada <= jornadaTarget; numJornada++) {
+        // Simular todas las jornadas desde la primera no simulada hasta la target
+        for (int numJornada = primeraJornadaNoSimulada; numJornada <= jornadaTarget; numJornada++) {
             List<PartidoDTO> partidosJornada = todasLasJornadas.get(numJornada - 1);
 
             // Simular cada partido de la jornada
@@ -282,7 +317,7 @@ public class JornadaController {
             jornadasSimuladasCount++;
         }
 
-        // Update current jornada to the next unsimulated jornada
+        // Update target to the next unsimulated jornada (but don't change jornadaActual - user can browse independently)
         int siguienteJornadaNoSimulada = jornadaTarget + 1;
         while (siguienteJornadaNoSimulada <= todasLasJornadas.size() && 
                jornadasSimuladas.contains(siguienteJornadaNoSimulada)) {
@@ -290,14 +325,13 @@ public class JornadaController {
         }
         
         if (siguienteJornadaNoSimulada <= todasLasJornadas.size()) {
-            jornadaActual = siguienteJornadaNoSimulada;
-            jornadaTarget = jornadaActual;
+            jornadaTarget = siguienteJornadaNoSimulada;
         } else {
             // All jornadas have been simulated
-            jornadaActual = jornadaTarget;
+            jornadaTarget = 38;
         }
 
-        // Refresh the table view to show updated scores
+        // Refresh the table view to show updated scores (stay on current jornada being viewed)
         mostrarJornada(jornadaActual);
         
         // Force table refresh
