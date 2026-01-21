@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <equipos>
-  
+  <equipo>
+    <idEquipo>335</idEquipo>
+    <nombre>Liverpool</nombre>
+    <ciudad>Liverpool</ciudad>
+    <estadio>Anfield</estadio>
+    <anioFundacion>1899</anioFundacion>
+  </equipo>
+  <equipo>
+    <idEquipo>915</idEquipo>
+    <nombre>Everton</nombre>
+    <ciudad>Liverpool</ciudad>
+    <estadio>no se</estadio>
+    <anioFundacion>1899</anioFundacion>
+  </equipo>
 </equipos>
