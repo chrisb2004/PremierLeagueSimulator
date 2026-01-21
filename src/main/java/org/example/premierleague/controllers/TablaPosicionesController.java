@@ -1,5 +1,7 @@
 package org.example.premierleague.controllers;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -43,26 +45,36 @@ public class TablaPosicionesController {
         // Posición: 1..N según el orden (por puntos, GD, GF)
         colPosicion.setCellValueFactory(cell -> {
             int idx = tblPosiciones.getItems().indexOf(cell.getValue());
-            return new ReadOnlyObjectWrapper<>(idx + 1);
+            return new ReadOnlyObjectWrapper<Number>(idx + 1);
         });
 
         // Nombre
         colName.setCellValueFactory(c -> c.getValue().nombreProperty());
 
-        // Partidos jugados
-        colGamesPlayed.setCellValueFactory(c -> c.getValue().partidosJugadosProperty().asObject());
+        // Partidos jugados - convertir IntegerProperty a ObservableValue<Number>
+        colGamesPlayed.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getPartidosJugados(), 
+                c.getValue().partidosJugadosProperty()));
 
         // Goles a favor
-        colGoalsInFavor.setCellValueFactory(c -> c.getValue().golesAFavorProperty().asObject());
+        colGoalsInFavor.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getGolesAFavor(), 
+                c.getValue().golesAFavorProperty()));
 
         // Goles en contra
-        colGoalsAgainst.setCellValueFactory(c -> c.getValue().golesEnContraProperty().asObject());
+        colGoalsAgainst.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getGolesEnContra(), 
+                c.getValue().golesEnContraProperty()));
 
         // Diferencia de goles
-        colGoalDiff.setCellValueFactory(c -> c.getValue().diferenciaGolesProperty().asObject());
+        colGoalDiff.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getDiferenciaGoles(), 
+                c.getValue().diferenciaGolesProperty()));
 
         // Puntos
-        colPts.setCellValueFactory(c -> c.getValue().puntosProperty().asObject());
+        colPts.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getPuntos(), 
+                c.getValue().puntosProperty()));
     }
 
     private void cargarYActualizarTabla() {
