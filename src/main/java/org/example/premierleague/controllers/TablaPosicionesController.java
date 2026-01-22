@@ -26,6 +26,9 @@ public class TablaPosicionesController {
     @FXML private TableColumn<EquipoDTO, Number> colPosicion;
     @FXML private TableColumn<EquipoDTO, String> colName;
     @FXML private TableColumn<EquipoDTO, Number> colGamesPlayed;
+    @FXML private TableColumn<EquipoDTO, Number> colGamesWon;
+    @FXML private TableColumn<EquipoDTO, Number> colGamesTied;
+    @FXML private TableColumn<EquipoDTO, Number> colGamesLost;
     @FXML private TableColumn<EquipoDTO, Number> colGoalsInFavor;
     @FXML private TableColumn<EquipoDTO, Number> colGoalsAgainst;
     @FXML private TableColumn<EquipoDTO, Number> colGoalDiff;
@@ -55,6 +58,21 @@ public class TablaPosicionesController {
         colGamesPlayed.setCellValueFactory(c -> 
             Bindings.createObjectBinding(() -> (Number)c.getValue().getPartidosJugados(), 
                 c.getValue().partidosJugadosProperty()));
+
+        // Partidos ganados
+        colGamesWon.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getPartidosGanados(), 
+                c.getValue().partidosGanadosProperty()));
+
+        // Partidos empatados
+        colGamesTied.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getPartidosEmpatados(), 
+                c.getValue().partidosEmpatadosProperty()));
+
+        // Partidos perdidos
+        colGamesLost.setCellValueFactory(c -> 
+            Bindings.createObjectBinding(() -> (Number)c.getValue().getPartidosPerdidos(), 
+                c.getValue().partidosPerdidosProperty()));
 
         // Goles a favor
         colGoalsInFavor.setCellValueFactory(c -> 

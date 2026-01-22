@@ -15,6 +15,9 @@ public class EquipoDTO {
     
     // Estadísticas
     private final IntegerProperty partidosJugados = new SimpleIntegerProperty(this, "partidosJugados", 0);
+    private final IntegerProperty partidosGanados = new SimpleIntegerProperty(this, "partidosGanados", 0);
+    private final IntegerProperty partidosEmpatados = new SimpleIntegerProperty(this, "partidosEmpatados", 0);
+    private final IntegerProperty partidosPerdidos = new SimpleIntegerProperty(this, "partidosPerdidos", 0);
     private final IntegerProperty puntos = new SimpleIntegerProperty(this, "puntos", 0);
     private final IntegerProperty golesAFavor = new SimpleIntegerProperty(this, "golesAFavor", 0);
     private final IntegerProperty golesEnContra = new SimpleIntegerProperty(this, "golesEnContra", 0);
@@ -179,6 +182,42 @@ public class EquipoDTO {
 
     public IntegerProperty diferenciaGolesProperty() {
         return diferenciaGoles;
+    }
+
+    public int getPartidosGanados() {
+        return partidosGanados.get();
+    }
+
+    public void setPartidosGanados(int partidosGanados) {
+        this.partidosGanados.set(partidosGanados);
+    }
+
+    public IntegerProperty partidosGanadosProperty() {
+        return partidosGanados;
+    }
+
+    public int getPartidosEmpatados() {
+        return partidosEmpatados.get();
+    }
+
+    public void setPartidosEmpatados(int partidosEmpatados) {
+        this.partidosEmpatados.set(partidosEmpatados);
+    }
+
+    public IntegerProperty partidosEmpatadosProperty() {
+        return partidosEmpatados;
+    }
+
+    public int getPartidosPerdidos() {
+        return partidosPerdidos.get();
+    }
+
+    public void setPartidosPerdidos(int partidosPerdidos) {
+        this.partidosPerdidos.set(partidosPerdidos);
+    }
+
+    public IntegerProperty partidosPerdidosProperty() {
+        return partidosPerdidos;
     }
 
     private void actualizarDiferenciaGoles() {
