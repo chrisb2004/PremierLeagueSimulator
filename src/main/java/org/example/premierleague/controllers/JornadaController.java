@@ -37,6 +37,22 @@ public class JornadaController {
     @FXML private Button btnSimular;
 
     private static List<List<PartidoDTO>> todasLasJornadas; // Static to persist across controller instances
+
+    /**
+     * Obtiene las jornadas estáticas. Usado por otros controladores para acceder a las jornadas.
+     * @return Lista de jornadas, o null si no se han generado aún
+     */
+    public static List<List<PartidoDTO>> getTodasLasJornadas() {
+        return todasLasJornadas;
+    }
+
+    /**
+     * Establece las jornadas estáticas. Usado para inicializar las jornadas desde otros controladores.
+     * @param jornadas Lista de jornadas a establecer
+     */
+    public static void setTodasLasJornadas(List<List<PartidoDTO>> jornadas) {
+        todasLasJornadas = jornadas;
+    }
     private int jornadaActual = 1; // Jornada actual (1-38) - for viewing
     private int jornadaTarget = 1; // Jornada objetivo a simular hasta (1-38) - independent from jornadaActual
     private final EquipoLogica equipoLogica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));

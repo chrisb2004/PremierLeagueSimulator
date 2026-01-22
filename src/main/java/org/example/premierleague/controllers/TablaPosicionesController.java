@@ -16,6 +16,8 @@ import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.logica.EquipoLogica;
 import org.example.premierleague.logica.EstadisticasManager;
+import org.example.premierleague.logica.JornadaLogica;
+import org.example.premierleague.logica.JornadaSimulacionLogica;
 
 import java.util.Comparator;
 import java.util.List;
@@ -37,6 +39,8 @@ public class TablaPosicionesController {
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
     private final EquipoLogica logica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
     private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
+    private final JornadaLogica jornadaLogica = new JornadaLogica();
+    private final JornadaSimulacionLogica simulacionLogica = JornadaSimulacionLogica.getInstancia();
 
     @FXML
     public void initialize() {
@@ -107,9 +111,14 @@ public class TablaPosicionesController {
             if (equiposConStats.isEmpty() && !equiposBase.isEmpty()) {
                 estadisticasManager.inicializarEstadisticas(equiposBase);
                 equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
+                
+                // Cargar resultados guardados de jornadas si existen
+                // Esto asegura que las estadísticas se actualicen al iniciar la app
+                cargarResultadosJornadasGuardados(equiposBase);
             }
             
             // Actualizar datos
+            equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
             data.setAll(equiposConStats);
             
             // Ordenar por: puntos (desc), diferencia de goles (desc), goles a favor (desc)
@@ -125,6 +134,56 @@ public class TablaPosicionesController {
             // Si falla, la tabla queda vacía
             data.clear();
         }
+    }
+
+    /**
+     * Carga los resultados guardados de jornadas y actualiza las estadísticas.
+     * Este método se llama al inicializar la tabla de posiciones para asegurar
+     * que las estadísticas estén actualizadas incluso si el usuario no visita
+     * la vista de jornadas.
+     * 
+     * Usa las jornadas estáticas de JornadaController si existen, o las genera si no.
+     */
+    private void cargarResultadosJornadasGuardados(List<EquipoDTO> equipos) {
+        try {
+            // Verificar que hay exactamente 20 equipos para generar jornadas
+            if (equipos.size() != 20) {
+                return; // No se pueden generar jornadas sin 20 equipos
+            }
+            
+            // Obtener jornadas estáticas de JornadaController o generarlas
+            List<List<org.example.premierleague.dto.PartidoDTO>> todasLasJornadas = 
+                obtenerOJenerarJornadas(equipos);
+            
+            // Cargar resultados guardados y actualizar estadísticas
+            simulacionLogica.cargarResultadosGuardados(todasLasJornadas, equipos);
+            
+        } catch (Exception e) {
+            // Silenciosamente ignorar errores al cargar resultados
+            // (puede que no haya resultados guardados aún)
+        }
+    }
+
+    /**
+     * Obtiene las jornadas estáticas de JornadaController o las genera si no existen.
+     */
+    private List<List<org.example.premierleague.dto.PartidoDTO>> obtenerOJenerarJornadas(List<EquipoDTO> equipos) {
+        // Intentar obtener las jornadas estáticas de JornadaController
+        List<List<org.example.premierleague.dto.PartidoDTO>> jornadas = 
+            org.example.premierleague.controllers.JornadaController.getTodasLasJornadas();
+        
+        if (jornadas != null && !jornadas.isEmpty()) {
+            return jornadas;
+        }
+        
+        // Generar jornadas si no existen
+        List<List<org.example.premierleague.dto.PartidoDTO>> nuevasJornadas = 
+            jornadaLogica.generarJornadas(equipos);
+        
+        // Guardar en JornadaController para que se compartan
+        org.example.premierleague.controllers.JornadaController.setTodasLasJornadas(nuevasJornadas);
+        
+        return nuevasJornadas;
     }
 
     @FXML

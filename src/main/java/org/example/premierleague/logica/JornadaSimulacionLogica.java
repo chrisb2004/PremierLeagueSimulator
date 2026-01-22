@@ -34,14 +34,22 @@ public class JornadaSimulacionLogica {
         return instancia;
     }
 
+    private boolean resultadosCargados = false; // Flag para evitar cargar resultados múltiples veces
+
     /**
      * Carga los resultados guardados de jornadas y marca las jornadas como simuladas.
+     * Solo carga los resultados una vez para evitar duplicar estadísticas.
      * @param todasLasJornadas Lista de todas las jornadas
      * @param equipos Lista de equipos
      * @throws Exception Si ocurre un error al cargar
      */
     public void cargarResultadosGuardados(List<List<PartidoDTO>> todasLasJornadas,
                                          List<org.example.premierleague.dto.EquipoDTO> equipos) throws Exception {
+        // Evitar cargar resultados múltiples veces
+        if (resultadosCargados) {
+            return;
+        }
+        
         jornadaDatos.cargarResultadosJornadas(todasLasJornadas, equipos);
         
         // Marcar jornadas como simuladas si tienen partidos jugados
@@ -58,6 +66,8 @@ public class JornadaSimulacionLogica {
                 }
             }
         }
+        
+        resultadosCargados = true;
     }
 
     /**
