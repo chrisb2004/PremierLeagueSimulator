@@ -65,18 +65,13 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>org.example.premierleague/org.example.premierleague.HelloApplication</mainClass>
+                            <mainClass>org.example.premierleague.HelloApplication</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
                             <noManPages>true</noManPages>
                             <stripDebug>true</stripDebug>
                             <noHeaderFiles>true</noHeaderFiles>
-                            <!-- Let the app load MySQL driver from classpath (unnamed module) -->
-                            <options>
-                                <option>--add-reads</option>
-                                <option>org.example.premierleague=ALL-UNNAMED</option>
-                            </options>
                         </configuration>
                     </execution>
                 </executions>
