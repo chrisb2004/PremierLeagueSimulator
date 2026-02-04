@@ -8,13 +8,6 @@ import java.util.List;
 
 public class JornadaLogica {
 
-    /**
-     * Genera todas las jornadas (38) para un torneo de 20 equipos.
-     * Cada equipo juega contra todos los demás dos veces (una vez en casa, una vez de visita).
-     * 
-     * @param equipos Lista de equipos (debe tener exactamente 20 equipos)
-     * @return Lista de jornadas, cada jornada contiene 10 partidos
-     */
     public List<List<PartidoDTO>> generarJornadas(List<EquipoDTO> equipos) {
         if (equipos == null || equipos.size() != 20) {
             throw new IllegalArgumentException("Se requieren exactamente 20 equipos para generar las jornadas");
@@ -35,10 +28,6 @@ public class JornadaLogica {
         return todasLasJornadas;
     }
 
-    /**
-     * Genera la primera vuelta (19 jornadas) usando algoritmo round-robin.
-     * En la jornada 1: equipo[0] vs equipo[1], equipo[2] vs equipo[3], etc.
-     */
     private List<List<PartidoDTO>> generarPrimeraVuelta(List<EquipoDTO> equipos) {
         List<List<PartidoDTO>> jornadas = new ArrayList<>();
         int numEquipos = equipos.size();
@@ -78,9 +67,6 @@ public class JornadaLogica {
         return jornadas;
     }
 
-    /**
-     * Genera la segunda vuelta invirtiendo casa/visita de la primera vuelta.
-     */
     private List<List<PartidoDTO>> generarSegundaVuelta(List<List<PartidoDTO>> primeraVuelta) {
         List<List<PartidoDTO>> segundaVuelta = new ArrayList<>();
         
@@ -90,8 +76,8 @@ public class JornadaLogica {
             for (PartidoDTO partido : jornada) {
                 // Invertir casa/visita
                 PartidoDTO partidoInvertido = new PartidoDTO(
-                    partido.getEquipoVisita(),  // El que era visita ahora es casa
-                    partido.getEquipoCasa()      // El que era casa ahora es visita
+                    partido.getEquipoVisita(),
+                    partido.getEquipoCasa()
                 );
                 jornadaInvertida.add(partidoInvertido);
             }

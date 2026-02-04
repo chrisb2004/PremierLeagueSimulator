@@ -7,10 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Gestiona las estadísticas de los equipos.
- * Mantiene un mapa de equipos con sus estadísticas actualizadas.
- */
 public class EstadisticasManager {
 
     private static EstadisticasManager instancia;
@@ -26,9 +22,6 @@ public class EstadisticasManager {
         return instancia;
     }
 
-    /**
-     * Inicializa las estadísticas de los equipos (resetea todo a cero).
-     */
     public void inicializarEstadisticas(List<EquipoDTO> equipos) {
         equiposConStats.clear();
         for (EquipoDTO equipo : equipos) {
@@ -51,9 +44,6 @@ public class EstadisticasManager {
         }
     }
 
-    /**
-     * Procesa un partido y actualiza las estadísticas de ambos equipos.
-     */
     public void procesarPartido(PartidoDTO partido) {
         if (!partido.isJugado()) {
             return; // Solo procesar partidos que ya se jugaron
@@ -99,23 +89,14 @@ public class EstadisticasManager {
         }
     }
 
-    /**
-     * Obtiene una copia de la lista de equipos con estadísticas actualizadas.
-     */
     public List<EquipoDTO> obtenerEquiposConEstadisticas() {
         return new java.util.ArrayList<>(equiposConStats.values());
     }
 
-    /**
-     * Obtiene un equipo específico con sus estadísticas.
-     */
     public EquipoDTO obtenerEquipoConEstadisticas(int idEquipo) {
         return equiposConStats.get(idEquipo);
     }
 
-    /**
-     * Resetea todas las estadísticas a cero.
-     */
     public void resetearEstadisticas() {
         for (EquipoDTO equipo : equiposConStats.values()) {
             equipo.setPartidosJugados(0);

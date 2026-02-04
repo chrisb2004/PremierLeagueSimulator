@@ -13,20 +13,20 @@
 <BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="504.0" prefWidth="731.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.TablaPosicionesController">
    <center>
       <TableView fx:id="tblPosiciones" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-        <columns>
-            <TableColumn fx:id="colPosicion" prefWidth="95.0" text="#" />
-            <TableColumn fx:id="colName" prefWidth="250.0" text="Nombre" />
-            <TableColumn fx:id="colGamesPlayed" prefWidth="90.0" text="P" />
-            <TableColumn fx:id="colGamesWon" prefWidth="90.0" text="PG" />
-            <TableColumn fx:id="colGamesTied" prefWidth="90.0" text="PE" />
-            <TableColumn fx:id="colGamesLost" prefWidth="90.0" text="PP" />
-            <TableColumn fx:id="colGoalsInFavor" prefWidth="90.0" text="GF" />
-            <TableColumn fx:id="colGoalsAgainst" prefWidth="90.0" text="GA" />
-            <TableColumn fx:id="colGoalDiff" prefWidth="90.0" text="GD" />
-            <TableColumn fx:id="colPts" prefWidth="95.0" text="Pts" />
-        </columns>
-         <BorderPane.margin>
-            <Insets bottom="10.0" left="10.0" right="10.0" />
+          <columns>
+              <TableColumn fx:id="colPosicion" prefWidth="95.0" text="#" />
+              <TableColumn fx:id="colName" prefWidth="250.0" text="Nombre" />
+              <TableColumn fx:id="colGamesPlayed" prefWidth="90.0" text="P" />
+              <TableColumn fx:id="colGamesWon" prefWidth="90.0" text="PG" />
+              <TableColumn fx:id="colGamesTied" prefWidth="90.0" text="PE" />
+              <TableColumn fx:id="colGamesLost" prefWidth="90.0" text="PP" />
+              <TableColumn fx:id="colGoalsInFavor" prefWidth="90.0" text="GF" />
+              <TableColumn fx:id="colGoalsAgainst" prefWidth="90.0" text="GA" />
+              <TableColumn fx:id="colGoalDiff" prefWidth="90.0" text="GD" />
+              <TableColumn fx:id="colPts" prefWidth="95.0" text="Pts" />
+          </columns>
+          <BorderPane.margin>
+              <Insets bottom="10.0" left="10.0" right="10.0" />
          </BorderPane.margin>
       </TableView>
    </center>
@@ -48,18 +48,18 @@
                      <HBox.margin>
                         <Insets right="15.0" top="13.0" />
                      </HBox.margin>
-                  </Button>
+                   </Button>
                    <Button alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#irAEquipos" style="-fx-background-color: #006aff;" text="Agregar / Editar equipos" textFill="WHITE">
-                     <HBox.margin>
-                        <Insets top="13.0" />
-                     </HBox.margin>
-                     <padding>
-                        <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
-                     </padding>
-                  </Button>
+                       <HBox.margin>
+                           <Insets top="13.0" />
+                       </HBox.margin>
+                       <padding>
+                           <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
+                       </padding>
+                   </Button>
                </children>
-               <VBox.margin>
-                  <Insets />
+                <VBox.margin>
+                    <Insets />
                </VBox.margin>
             </HBox>
          </children>

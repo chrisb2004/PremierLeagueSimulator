@@ -4,13 +4,17 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+
 import javafx.stage.Stage;
+
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.logica.EquipoLogica;
@@ -36,15 +40,13 @@ public class EquipoController {
     @FXML private TextField txtFoundedYear;
 
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
-    private final EquipoLogica logica = new EquipoLogica(new EquipoDatos("data/equipos.xml"));
+    private final EquipoLogica logica = new EquipoLogica();
     private FilteredList<EquipoDTO> filtrados;
 
     private enum Mode { NUEVO, EDICION }
     private Mode mode = Mode.NUEVO;
 
-    @FXML
-    public void initialize() {
-
+    @FXML public void initialize() {
         colId.setCellValueFactory(c -> c.getValue().idEquipoProperty());
         colName.setCellValueFactory(c -> c.getValue().nombreProperty());
         colCity.setCellValueFactory(c -> c.getValue().ciudadProperty());
@@ -64,12 +66,6 @@ public class EquipoController {
     }
 
     private void cargarEquipos() {
-        /*if (data.isEmpty()) {
-            data.add(new EquipoDTO(secuenciaId.getAndIncrement(), "Manchester United", "Manchester", "Old Trafford", 1878));
-            data.add(new EquipoDTO(secuenciaId.getAndIncrement(), "Liverpool", "Liverpool", "Anfield", 1892));
-            data.add(new EquipoDTO(secuenciaId.getAndIncrement(), "Arsenal", "London", "Emirates Stadium", 1886));
-        }
-        actualizarContador();*/
         try {
             data.setAll(logica.cargarEquipos()); // Se cargan los equipos desde el archivo XML
             actualizarContador();
@@ -99,12 +95,13 @@ public class EquipoController {
         lblMode.setText(mode == Mode.NUEVO ? "Modo: Nuevo" : "Modo: Edición");
     }
 
-    @FXML
-    private void buscar() {
+    @FXML private void buscar() {
         String cadenaBusqueda = txtSearch.getText() == null ? "" : txtSearch.getText().toLowerCase().trim();
 
         filtrados.setPredicate(e -> {
-            if (cadenaBusqueda.isEmpty()) return true;
+            if (cadenaBusqueda.isEmpty()) {
+                return true;
+            }
             return e.getNombre().toLowerCase().contains(cadenaBusqueda)
                     || e.getCiudad().toLowerCase().contains(cadenaBusqueda)
                     || e.getEstadio().toLowerCase().contains(cadenaBusqueda);
@@ -113,25 +110,23 @@ public class EquipoController {
         actualizarContador();
     }
 
-    @FXML
-    private void refrescar() {
+    @FXML private void refrescar() {
         txtSearch.clear();
         filtrados.setPredicate(e -> true);
         actualizarContador();
     }
 
-    @FXML
-    private void crear() {
+    @FXML private void crear() {
         setMode(Mode.NUEVO);
         tblTeams.getSelectionModel().clearSelection();
         limpiarFormulario();
         txtName.requestFocus();
     }
 
-    @FXML
-    private void guardar() {
-
-        if (mode != Mode.NUEVO) return;
+    @FXML private void guardar() {
+        if (mode != Mode.NUEVO) {
+            return;
+        }
 
         String error = validarFormulario();
         if (error != null) {
@@ -193,8 +188,7 @@ public class EquipoController {
         construirDatosFormulario(nuevoEquipo);
     }
 
-    @FXML
-    private void actualizar() {
+    @FXML private void actualizar() {
         try {
             if (mode != Mode.EDICION) return;
 
@@ -265,8 +259,7 @@ public class EquipoController {
         }
     }
 
-    private void manejarSeleccionTabla()
-    {
+    private void manejarSeleccionTabla() {
         tblTeams.getSelectionModel().selectedItemProperty().addListener(
                 (obs, old, equipo) -> {
                     if(equipo != null){
@@ -277,13 +270,11 @@ public class EquipoController {
         );
     }
 
-    @FXML
-    private void limpiar() {
+    @FXML private void limpiar() {
         limpiarFormulario();
     }
 
-    @FXML
-    private void eliminar() {
+    @FXML private void eliminar() {
         try {
             EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
             if (seleccionado == null) return;
@@ -312,15 +303,17 @@ public class EquipoController {
     }
 
     private String validarFormulario() {
-
-        if (txtName.getText() == null || txtName.getText().trim().length() < 3)
+        if (txtName.getText() == null || txtName.getText().trim().length() < 3) {
             return "Nombre inválido";
+        }
 
-        if (txtCity.getText() == null || txtCity.getText().trim().length() < 2)
+        if (txtCity.getText() == null || txtCity.getText().trim().length() < 2) {
             return "Ciudad inválida";
+        }
 
-        if (txtStadium.getText() == null || txtStadium.getText().trim().length() < 3)
+        if (txtStadium.getText() == null || txtStadium.getText().trim().length() < 3) {
             return "Estadio inválido";
+        }
 
         try {
             int anio = Integer.parseInt(txtFoundedYear.getText().trim());
@@ -332,8 +325,7 @@ public class EquipoController {
         return null;
     }
 
-    private void mostrarErrorUsuario(String titulo, Exception e)
-    {
+    private void mostrarErrorUsuario(String titulo, Exception e) {
         Alert alerta = new Alert(Alert.AlertType.ERROR);
         alerta.setTitle(titulo);
         alerta.setHeaderText("Ocurrió un problema");
@@ -345,8 +337,8 @@ public class EquipoController {
 
         StringBuilder sb = new StringBuilder();
         sb.append(e.toString()).append("\n\n");
-        for(StackTraceElement ste : e.getStackTrace())
-        {
+
+        for(StackTraceElement ste : e.getStackTrace()) {
             sb.append("en: ").append(ste.toString()).append("\n");
         }
         detalle.setText(sb.toString());
@@ -363,10 +355,6 @@ public class EquipoController {
         alerta.showAndWait();
     }
 
-    /**
-     * Muestra un diálogo de error para duplicados.
-     * Permite al usuario presionar "Ok" para volver al formulario y corregir el error.
-     */
     private void mostrarErrorDuplicado(String titulo, String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.ERROR);
         alerta.setTitle(titulo);
@@ -376,10 +364,6 @@ public class EquipoController {
         // El usuario puede corregir el error después de presionar "Ok"
     }
 
-    /**
-     * Muestra un diálogo de error para validaciones del formulario.
-     * Permite al usuario presionar "Ok" para volver al formulario y corregir el error.
-     */
     private void mostrarErrorValidacion(String titulo, String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.WARNING);
         alerta.setTitle(titulo);
@@ -389,8 +373,7 @@ public class EquipoController {
         // El usuario puede corregir el error después de presionar "Ok"
     }
 
-    @FXML
-    private void irATablaPosiciones() {
+    @FXML private void irATablaPosiciones() {
         try {
             cambiarEscena("tablaPosiciones-view.fxml", "Tabla de Posiciones - Premier League");
         } catch (Exception e) {
@@ -398,8 +381,7 @@ public class EquipoController {
         }
     }
 
-    @FXML
-    private void irAJornadas() {
+    @FXML private void irAJornadas() {
         try {
             cambiarEscena("jornada-view.fxml", "Jornadas - Premier League");
         } catch (Exception e) {

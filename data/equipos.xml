@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+
 <equipos>
   <equipo>
     <idEquipo>653</idEquipo>
@@ -78,7 +79,7 @@
     <anioFundacion>1919</anioFundacion>
   </equipo>
   <equipo>
-    <idEquipo>573</idEquipo>
+    <idEquipo>299</idEquipo>
     <nombre>Liverpool</nombre>
     <ciudad>Liverpool</ciudad>
     <estadio>Anfield</estadio>
