@@ -96,8 +96,6 @@ CREATE TABLE partidos (
     FOREIGN KEY (id_equipo_visita) REFERENCES equipos (id_equipo)
     ON DELETE RESTRICT
     ON UPDATE CASCADE,
-  CONSTRAINT chk_partidos_equipos_distintos
-    CHECK (id_equipo_casa <> id_equipo_visita),
   CONSTRAINT chk_partidos_goles_no_negativos
     CHECK ((goles_casa IS NULL AND goles_visita IS NULL) OR
            (goles_casa IS NOT NULL AND goles_visita IS NOT NULL AND goles_casa >= 0 AND goles_visita >= 0)),
