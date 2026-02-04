@@ -13,6 +13,11 @@ public class ConnectionFactory {
     private static String password;
 
     static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Driver MySQL no encontrado. Verifique la dependencia mysql-connector-j.", e);
+        }
         try (InputStream in = ConnectionFactory.class.getClassLoader().getResourceAsStream(PROPS_FILE)) {
             if (in == null) throw new RuntimeException("No se encontró " + PROPS_FILE + " en resources.");
             Properties p = new Properties();
