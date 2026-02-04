@@ -72,6 +72,11 @@
                             <noManPages>true</noManPages>
                             <stripDebug>true</stripDebug>
                             <noHeaderFiles>true</noHeaderFiles>
+                            <!-- Let the app load MySQL driver from classpath (unnamed module) -->
+                            <options>
+                                <option>--add-reads</option>
+                                <option>org.example.premierleague=ALL-UNNAMED</option>
+                            </options>
                         </configuration>
                     </execution>
                 </executions>
