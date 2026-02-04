@@ -3,7 +3,7 @@ module org.example.premierleague {
     requires javafx.fxml;
     requires java.xml;
     requires java.sql;
-    requires com.mysql.cj;
+    requires mysql.connector.j;
 
     opens org.example.premierleague to javafx.fxml;
     opens org.example.premierleague.controllers to javafx.fxml;
