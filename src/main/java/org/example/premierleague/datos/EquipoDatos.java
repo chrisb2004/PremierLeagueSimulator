@@ -1,122 +1,164 @@
 package org.example.premierleague.datos;
 
 import org.example.premierleague.dto.EquipoDTO;
-import org.w3c.dom.*;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.*;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
+
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class EquipoDatos {
+    private static final String SQL_INSERT =
+            "INSERT INTO equipos (nombre, ciudad, estadio, anio_fundacion) " +
+                    "VALUES (?, ?, ?, ?)";
 
-    private final Path rutaArchivo;
+    private static final String SQL_INSERT_CON_ID =
+            "INSERT INTO equipos (id_equipo, nombre, ciudad, estadio, anio_fundacion) " +
+                    "VALUES (?, ?, ?, ?, ?)";
 
-    public EquipoDatos (String rutaRelativa) {
-        this.rutaArchivo = Paths.get(rutaRelativa);
+    private static final String SQL_UPDATE =
+            "UPDATE equipos SET nombre = ?, ciudad = ?, estadio = ?, anio_fundacion = ? WHERE id_equipo = ?";
+
+    private static final String SQL_DELETE =
+            "DELETE FROM equipos WHERE id_equipo = ?";
+
+    private static final String SQL_SELECT_ALL_ACTIVOS =
+            "SELECT id_equipo, nombre, ciudad, estadio, anio_fundacion " +
+                    "FROM equipos WHERE activo = 1 ORDER BY nombre ASC";
+
+    private static final String SQL_SELECT_BY_ID =
+            "SELECT id_equipo, nombre, ciudad, estadio, anio_fundacion " +
+                    "FROM equipos WHERE id_equipo = ?";
+
+    /** Carga todos los equipos activos (para EquipoLogica.cargarEquipos). */
+    public List<EquipoDTO> cargar() {
+        return listarActivos();
     }
 
-    public List<EquipoDTO> cargar() throws Exception {
-        if (!Files.exists(rutaArchivo)) {
-            return new ArrayList<>();
-        }
-
-        Document doc;
-        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-        dbf.setIgnoringComments(true);
-        dbf.setNamespaceAware(false);
-
-        DocumentBuilder db = dbf.newDocumentBuilder();
-
-        try (InputStream in = Files.newInputStream(rutaArchivo)) {
-            doc = db.parse(in);
-        }
-
-        doc.getDocumentElement().normalize();
-
-        List<EquipoDTO> equipos = new ArrayList<>();
-        NodeList nodos = doc.getElementsByTagName("equipo");
-
-        for (int i = 0; i < nodos.getLength(); i++) {
-            Node n = nodos.item(i);
-            if (n.getNodeType() != Node.ELEMENT_NODE) continue;
-
-            Element e = (Element) n;
-
-            int idEquipo = parseInt(getText(e, "idEquipo"), 0);
-            String nombre = getText(e, "nombre");
-            String ciudad = getText(e, "ciudad");
-            String estadio = getText(e, "estadio");
-            int anioFundacion = parseInt(getText(e, "anioFundacion"), 0);
-
-            equipos.add(new EquipoDTO(idEquipo, nombre, ciudad, estadio, anioFundacion));
-        }
-
-        return equipos;
-    }
-
-    public void guardar(List<EquipoDTO> equipos) throws Exception {
-        if (rutaArchivo.getParent() != null) {
-            Files.createDirectories(rutaArchivo.getParent());
-        }
-
-        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-        DocumentBuilder db = dbf.newDocumentBuilder();
-        Document doc = db.newDocument();
-
-        Element root = doc.createElement("equipos");
-        doc.appendChild(root);
-
-        for (EquipoDTO eq : equipos) {
-            Element equipo = doc.createElement("equipo");
-            root.appendChild(equipo);
-
-            append(doc, equipo, "idEquipo", String.valueOf(eq.getIdEquipo()));
-            append(doc, equipo, "nombre", nullToEmpty(eq.getNombre()));
-            append(doc, equipo, "ciudad", nullToEmpty(eq.getCiudad()));
-            append(doc, equipo, "estadio", nullToEmpty(eq.getEstadio()));
-            append(doc, equipo, "anioFundacion", String.valueOf(eq.getAnioFundacion()));
-        }
-
-        TransformerFactory tf = TransformerFactory.newInstance();
-        Transformer t = tf.newTransformer();
-        t.setOutputProperty(OutputKeys.INDENT, "yes");
-        t.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
-        t.setOutputProperty(OutputKeys.ENCODING, StandardCharsets.UTF_8.name());
-
-        try (OutputStream out = Files.newOutputStream(rutaArchivo, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
-            t.transform(new DOMSource(doc), new StreamResult(out));
+    /**
+     * Sincroniza la lista con la BD: inserta nuevos, actualiza existentes y elimina los que ya no están en la lista.
+     */
+    public void guardar(List<EquipoDTO> equipos) {
+        if (equipos == null) return;
+        try (Connection con = ConnectionFactory.getConnection()) {
+            List<Integer> idsEnLista = new ArrayList<>();
+            for (EquipoDTO e : equipos) {
+                if (obtenerPorId(e.getIdEquipo()) != null) {
+                    actualizar(con, e);
+                } else {
+                    insertarConId(con, e);
+                }
+                idsEnLista.add(e.getIdEquipo());
+            }
+            eliminarOtros(con, idsEnLista);
+        } catch (SQLException e) {
+            throw new RuntimeException("Error guardando equipos: " + e.getMessage(), e);
         }
     }
 
-    private static void append(Document doc, Element parent, String tag, String value) {
-        Element el = doc.createElement(tag);
-        el.appendChild(doc.createTextNode(value == null ? "" : value));
-        parent.appendChild(el);
-    }
-
-    private static String getText(Element parent, String tag) {
-        NodeList list = parent.getElementsByTagName(tag);
-        if (list.getLength() == 0) return "";
-        Node n = list.item(0);
-        return n == null ? "" : n.getTextContent();
-    }
-
-    private static int parseInt(String s, int def) {
-        try {
-            return Integer.parseInt(s.trim());
-        } catch (Exception ex) {
-            return def;
+    private void insertarConId(Connection con, EquipoDTO equipo) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_INSERT_CON_ID)) {
+            ps.setInt(1, equipo.getIdEquipo());
+            ps.setString(2, equipo.getNombre());
+            ps.setString(3, equipo.getCiudad());
+            ps.setString(4, equipo.getEstadio());
+            ps.setInt(5, equipo.getAnioFundacion());
+            ps.executeUpdate();
         }
     }
 
-    private static String nullToEmpty(String s) {
-        return s == null ? "" : s;
+    private void actualizar(Connection con, EquipoDTO equipo) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_UPDATE)) {
+            ps.setString(1, equipo.getNombre());
+            ps.setString(2, equipo.getCiudad());
+            ps.setString(3, equipo.getEstadio());
+            ps.setInt(4, equipo.getAnioFundacion());
+            ps.setInt(5, equipo.getIdEquipo());
+            ps.executeUpdate();
+        }
+    }
+
+    private void eliminarOtros(Connection con, List<Integer> idsMantener) throws SQLException {
+        if (idsMantener.isEmpty()) return;
+        StringBuilder placeholders = new StringBuilder("?,".repeat(idsMantener.size()));
+        placeholders.setLength(placeholders.length() - 1);
+        String sql = "DELETE FROM equipos WHERE id_equipo NOT IN (" + placeholders + ")";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            for (int i = 0; i < idsMantener.size(); i++) {
+                ps.setInt(i + 1, idsMantener.get(i));
+            }
+            ps.executeUpdate();
+        }
+    }
+
+    // CREATE (insert sin id; el id lo genera la BD)
+    public int insertar(EquipoDTO equipo) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, equipo.getNombre());
+            ps.setString(2, equipo.getCiudad());
+            ps.setString(3, equipo.getEstadio());
+            ps.setInt(4, equipo.getAnioFundacion());
+
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+            return -1;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error insertando equipo: " + e.getMessage(), e);
+        }
+    }
+
+    // READ - listar activos
+    public List<EquipoDTO> listarActivos() {
+        List<EquipoDTO> lista = new ArrayList<>();
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_SELECT_ALL_ACTIVOS);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(convertirADTO(rs));
+            }
+            return lista;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error listando equipos: " + e.getMessage(), e);
+        }
+    }
+
+    // READ - por id
+    public EquipoDTO obtenerPorId(int id) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_SELECT_BY_ID)) {
+
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return convertirADTO(rs);
+                return null;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error obteniendo equipo por id: " + e.getMessage(), e);
+        }
+    }
+
+    // Mapeo ResultSet -> DTO
+    private EquipoDTO convertirADTO(ResultSet rs) throws SQLException {
+        EquipoDTO e = new EquipoDTO();
+        e.setIdEquipo(rs.getInt("id_equipo"));
+        e.setNombre(rs.getString("nombre"));
+        e.setCiudad(rs.getString("ciudad"));
+        e.setEstadio(rs.getString("estadio"));
+
+        // YEAR puede venir como int o como Date según driver/config, esto es lo más estable:
+        e.setAnioFundacion(rs.getInt("anio_fundacion"));
+
+        return e;
     }
 }

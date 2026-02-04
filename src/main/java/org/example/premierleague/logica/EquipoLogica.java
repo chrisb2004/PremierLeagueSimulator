@@ -12,6 +12,11 @@ public class EquipoLogica {
 
     private final EquipoDatos datos;
 
+    /** Usa la capa de datos por defecto (MySQL). */
+    public EquipoLogica() {
+        this(new EquipoDatos());
+    }
+
     public EquipoLogica(EquipoDatos datos) {
         this.datos = datos;
     }
@@ -32,13 +37,6 @@ public class EquipoLogica {
         return max + 1;
     }
 
-    /**
-     * Verifica si existe un equipo con el mismo nombre (case-insensitive)
-     * @param equipos Lista de equipos donde buscar
-     * @param nombre Nombre a verificar
-     * @param equipoExcluir Equipo a excluir de la búsqueda (puede ser null)
-     * @return true si existe un duplicado, false en caso contrario
-     */
     public boolean existeEquipoConNombre(List<EquipoDTO> equipos, String nombre, EquipoDTO equipoExcluir) {
         if (nombre == null || nombre.trim().isEmpty()) {
             return false;
@@ -61,13 +59,6 @@ public class EquipoLogica {
         return false;
     }
 
-    /**
-     * Verifica si existe un equipo con el mismo estadio
-     * @param equipos Lista de equipos donde buscar
-     * @param estadio Nombre del estadio a verificar
-     * @param equipoExcluir Equipo a excluir de la búsqueda (puede ser null)
-     * @return true si existe un duplicado, false en caso contrario
-     */
     public boolean existeEquipoConEstadio(List<EquipoDTO> equipos, String estadio, EquipoDTO equipoExcluir) {
         if (estadio == null || estadio.trim().isEmpty()) {
             return false;
@@ -90,10 +81,6 @@ public class EquipoLogica {
         return false;
     }
 
-    /**
-     * Genera un ID aleatorio de 3 dígitos (100-999) que no exista ya en la lista.
-     * @throws IllegalStateException si no hay IDs disponibles
-     */
     public int generarIdAleatorio3Digitos(List<EquipoDTO> equipos) {
         Set<Integer> usados = new HashSet<>();
         for (EquipoDTO e : equipos) {
