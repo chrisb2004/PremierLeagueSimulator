@@ -9,13 +9,13 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="943.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.JornadaController">
+<BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="899.0" prefWidth="1080.0" style="-fx-background-color: #37003C;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.JornadaController">
    <top>
       <HBox prefHeight="64.0" prefWidth="600.0" BorderPane.alignment="CENTER">
          <children>
-            <HBox alignment="CENTER_LEFT" spacing="10">
+            <HBox alignment="CENTER_RIGHT" spacing="10">
                <children>
-                  <Button fx:id="btnAnterior" mnemonicParsing="false" onAction="#anteriorJornada" style="-fx-background-color: #006aff;" text="&lt;" textFill="WHITE">
+                  <Button fx:id="btnAnterior" mnemonicParsing="false" onAction="#anteriorJornada" style="-fx-background-color: #00D6DE;" text="&lt;" textFill="WHITE">
                      <HBox.margin>
                         <Insets left="15.0" />
                      </HBox.margin>
@@ -26,7 +26,7 @@
                         <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                      </padding>
                   </Button>
-                  <Label fx:id="lblJornadaCounter" prefHeight="20.0" prefWidth="68.0" text="Jornada 1">
+                  <Label fx:id="lblJornadaCounter" prefHeight="20.0" prefWidth="68.0" text="Jornada 1" textFill="WHITE">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin>
@@ -34,7 +34,7 @@
                         <Font size="16.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnSiguiente" mnemonicParsing="false" onAction="#siguienteJornada" style="-fx-background-color: #006aff;" text="&gt;" textFill="WHITE">
+                  <Button fx:id="btnSiguiente" mnemonicParsing="false" onAction="#siguienteJornada" style="-fx-background-color: #00D6DE;" text="&gt;" textFill="WHITE">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin>
@@ -47,7 +47,7 @@
                   </Button>
                </children>
             </HBox>
-            <Button mnemonicParsing="false" onAction="#irATablaPosiciones" style="-fx-background-color: #006aff;" text="Ver tabla de posiciones" textFill="WHITE">
+            <Button mnemonicParsing="false" onAction="#irATablaPosiciones" style="-fx-background-color: #00D6DE;" text="Ver tabla de posiciones" textFill="WHITE">
                <HBox.margin>
                   <Insets left="15.0" right="15.0" top="15.0" />
                </HBox.margin>
@@ -55,7 +55,7 @@
                   <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                </padding>
             </Button>
-            <Button mnemonicParsing="false" onAction="#irAEquipos" style="-fx-background-color: #006aff;" text="Agregar / Editar equipos" textFill="WHITE">
+            <Button mnemonicParsing="false" onAction="#irAEquipos" style="-fx-background-color: #00D6DE;" text="Agregar / Editar equipos" textFill="WHITE">
                <HBox.margin>
                   <Insets right="15.0" top="15.0" />
                </HBox.margin>
@@ -63,14 +63,14 @@
                   <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                </padding>
             </Button>
-            <HBox prefHeight="100.0" prefWidth="200.0">
+            <HBox alignment="TOP_RIGHT" prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <Label fx:id="lblSimJornada" prefHeight="17.0" prefWidth="35.0" text="1/38">
+                  <Label fx:id="lblSimJornada" prefHeight="17.0" prefWidth="35.0" text="1/38" textFill="WHITE">
                      <HBox.margin>
                         <Insets top="10.0" />
                      </HBox.margin>
                   </Label>
-                  <Button fx:id="btnAumentarSim" mnemonicParsing="false" onAction="#aumentarJornadasASimular" style="-fx-background-color: #006aff;" text="&gt;" textFill="WHITE">
+                  <Button fx:id="btnAumentarSim" mnemonicParsing="false" onAction="#aumentarJornadasASimular" style="-fx-background-color: #00D6DE;" text="&gt;" textFill="WHITE">
                      <HBox.margin>
                         <Insets right="15.0" />
                      </HBox.margin>
@@ -78,7 +78,7 @@
                         <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                      </padding>
                   </Button>
-                  <Button fx:id="btnSimular" mnemonicParsing="false" onAction="#simularJornadas" style="-fx-background-color: #006aff;" text="Simular jornada(s)" textFill="WHITE">
+                  <Button fx:id="btnSimular" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#simularJornadas" style="-fx-background-color: #00D6DE;" text="Simular jornada(s)" textFill="WHITE">
                      <padding>
                         <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                      </padding>
