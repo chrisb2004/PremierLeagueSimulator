@@ -37,14 +37,14 @@ public class JornadaDatos {
     public JornadaDatos() {
     }
 
-    /** Constructor con ruta mantenido por compatibilidad; se ignora y se usa MySQL. */
+    // Constructor con ruta mantenido por compatibilidad; se ignora y se usa MySQL.
     public JornadaDatos(String rutaRelativa) {
-        // Usa MySQL; la ruta no se utiliza
+        // Usa MySQL. la ruta no se utiliza
     }
 
-    /**
-     * Persiste el calendario en la BD si aún no existe (inserta partidos) y luego actualiza resultados.
-     */
+
+     // Persiste el calendario en la BD si aún no existe (inserta partidos) y luego actualiza resultados.
+
     public void guardarJornadas(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
 
