@@ -29,6 +29,14 @@ public class EquipoLogica {
         datos.guardar(equipos);
     }
 
+    public boolean hayPartidosJugados() {
+        return datos.hayPartidosJugados();
+    }
+
+    public boolean equipoTienePartidosJugados(int idEquipo) {
+        return datos.equipoTienePartidosJugados(idEquipo);
+    }
+
     public int obtenerSiguienteId(List<EquipoDTO> equipos) {
         int max = 0;
         for (EquipoDTO e : equipos) {

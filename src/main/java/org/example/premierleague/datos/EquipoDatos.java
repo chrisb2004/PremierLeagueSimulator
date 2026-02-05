@@ -30,6 +30,16 @@ public class EquipoDatos {
             "SELECT id_equipo, nombre, ciudad, estadio, anio_fundacion " +
                     "FROM equipos WHERE id_equipo = ?";
 
+    private static final String SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS =
+            "SELECT 1 FROM partidos WHERE (id_equipo_casa = ? OR id_equipo_visita = ?) " +
+                    "AND goles_casa IS NOT NULL AND goles_visita IS NOT NULL LIMIT 1";
+
+    private static final String SQL_HAY_PARTIDOS_JUGADOS =
+            "SELECT 1 FROM partidos WHERE goles_casa IS NOT NULL AND goles_visita IS NOT NULL LIMIT 1";
+
+    private static final String SQL_DELETE_PARTIDOS_DE_EQUIPO =
+            "DELETE FROM partidos WHERE id_equipo_casa = ? OR id_equipo_visita = ?";
+
     /** Carga todos los equipos activos (para EquipoLogica.cargarEquipos). */
     public List<EquipoDTO> cargar() {
         return listarActivos();
@@ -80,13 +90,53 @@ public class EquipoDatos {
 
     private void eliminarOtros(Connection con, List<Integer> idsMantener) throws SQLException {
         if (idsMantener.isEmpty()) return;
-        StringBuilder placeholders = new StringBuilder("?,".repeat(idsMantener.size()));
-        placeholders.setLength(placeholders.length() - 1);
-        String sql = "DELETE FROM equipos WHERE id_equipo NOT IN (" + placeholders + ")";
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            for (int i = 0; i < idsMantener.size(); i++) {
-                ps.setInt(i + 1, idsMantener.get(i));
+        List<Integer> existentes = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement("SELECT id_equipo FROM equipos")) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) existentes.add(rs.getInt(1));
             }
+        }
+        for (Integer id : existentes) {
+            if (idsMantener.contains(id)) continue;
+            try {
+                eliminarPartidosDeEquipo(con, id);
+            } catch (SQLException ignored) { }
+            try (PreparedStatement ps = con.prepareStatement(SQL_DELETE)) {
+                ps.setInt(1, id);
+                ps.executeUpdate();
+            }
+        }
+    }
+
+    /** Verifica si hay partidos jugados en alguna temporada. */
+    public boolean hayPartidosJugados() {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_HAY_PARTIDOS_JUGADOS);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next();
+        } catch (SQLException e) {
+            return true;
+        }
+    }
+
+    /** Verifica si un equipo ha jugado algún partido (tiene resultados). */
+    public boolean equipoTienePartidosJugados(int idEquipo) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS)) {
+            ps.setInt(1, idEquipo);
+            ps.setInt(2, idEquipo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            return true;
+        }
+    }
+
+    private void eliminarPartidosDeEquipo(Connection con, int idEquipo) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SQL_DELETE_PARTIDOS_DE_EQUIPO)) {
+            ps.setInt(1, idEquipo);
+            ps.setInt(2, idEquipo);
             ps.executeUpdate();
         }
     }

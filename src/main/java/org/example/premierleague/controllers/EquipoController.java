@@ -166,6 +166,16 @@ public class EquipoController {
             return;
         }
 
+        if (data.size() >= 20) {
+            mostrarErrorValidacion("Límite alcanzado", "El máximo de equipos es 20. No se pueden agregar más.");
+            return;
+        }
+
+        if (logica.hayPartidosJugados()) {
+            mostrarErrorValidacion("No permitido", "No se pueden agregar equipos porque ya hay partidos jugados.");
+            return;
+        }
+
         EquipoDTO nuevoEquipo = new EquipoDTO();
         nuevoEquipo.setIdEquipo(logica.generarIdAleatorio3Digitos(data));
         nuevoEquipo.setNombre(nombreIngresado);
@@ -279,13 +289,18 @@ public class EquipoController {
             EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
             if (seleccionado == null) return;
 
+            if (logica.equipoTienePartidosJugados(seleccionado.getIdEquipo())) {
+                mostrarErrorValidacion("No permitido", "No se puede eliminar el equipo porque ya ha jugado partidos. Solo se pueden eliminar equipos cuando no hay partidos jugados.");
+                return;
+            }
+
             data.remove(seleccionado);
 
-            // Se guarda el estado actual en XML después de eliminar
             try {
                 logica.guardarEquipos(data);
             } catch (Exception e) {
-                mostrarErrorUsuario("Error al guardar eliminación en XML", e);
+                mostrarErrorUsuario("Error al eliminar", e);
+                return;
             }
 
             tblTeams.getSelectionModel().clearSelection();
