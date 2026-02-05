@@ -1,6 +1,7 @@
 package org.example.premierleague.logica;
 
 import org.example.premierleague.datos.EquipoDatos;
+import org.example.premierleague.datos.TemporadaDatos;
 import org.example.premierleague.dto.EquipoDTO;
 
 import java.util.HashSet;
@@ -29,12 +30,25 @@ public class EquipoLogica {
         datos.guardar(equipos);
     }
 
-    public boolean hayPartidosJugados() {
-        return datos.hayPartidosJugados();
+    public boolean hayPartidosJugadosEnTemporadaActual() {
+        int idTemporada = SelectedTemporada.getId();
+        if (idTemporada <= 0) {
+            var temporadas = new TemporadaDatos().listarTemporadas();
+            if (temporadas.isEmpty()) return false;
+            idTemporada = temporadas.get(0).getIdTemporada();
+        }
+        return datos.hayPartidosJugadosEnTemporada(idTemporada);
     }
 
-    public boolean equipoTienePartidosJugados(int idEquipo) {
-        return datos.equipoTienePartidosJugados(idEquipo);
+    /** Verifica si el equipo ha jugado en la temporada actual (seleccionada). */
+    public boolean equipoTienePartidosJugadosEnTemporadaActual(int idEquipo) {
+        int idTemporada = SelectedTemporada.getId();
+        if (idTemporada <= 0) {
+            var temporadas = new TemporadaDatos().listarTemporadas();
+            if (temporadas.isEmpty()) return false;
+            idTemporada = temporadas.get(0).getIdTemporada();
+        }
+        return datos.equipoTienePartidosJugadosEnTemporada(idEquipo, idTemporada);
     }
 
     public int obtenerSiguienteId(List<EquipoDTO> equipos) {

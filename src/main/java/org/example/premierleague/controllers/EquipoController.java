@@ -171,8 +171,8 @@ public class EquipoController {
             return;
         }
 
-        if (logica.hayPartidosJugados()) {
-            mostrarErrorValidacion("No permitido", "No se pueden agregar equipos porque ya hay partidos jugados.");
+        if (logica.hayPartidosJugadosEnTemporadaActual()) {
+            mostrarErrorValidacion("No permitido", "No se pueden agregar equipos porque ya hay partidos jugados en la temporada actual.");
             return;
         }
 
@@ -289,8 +289,8 @@ public class EquipoController {
             EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
             if (seleccionado == null) return;
 
-            if (logica.equipoTienePartidosJugados(seleccionado.getIdEquipo())) {
-                mostrarErrorValidacion("No permitido", "No se puede eliminar el equipo porque ya ha jugado partidos. Solo se pueden eliminar equipos cuando no hay partidos jugados.");
+            if (logica.equipoTienePartidosJugadosEnTemporadaActual(seleccionado.getIdEquipo())) {
+                mostrarErrorValidacion("No permitido", "No se puede eliminar el equipo porque ya ha jugado partidos en la temporada actual. Solo se pueden eliminar equipos cuando no han jugado en la temporada actual.");
                 return;
             }
 

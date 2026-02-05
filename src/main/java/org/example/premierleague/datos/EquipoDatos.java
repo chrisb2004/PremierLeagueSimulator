@@ -30,12 +30,14 @@ public class EquipoDatos {
             "SELECT id_equipo, nombre, ciudad, estadio, anio_fundacion " +
                     "FROM equipos WHERE id_equipo = ?";
 
-    private static final String SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS =
-            "SELECT 1 FROM partidos WHERE (id_equipo_casa = ? OR id_equipo_visita = ?) " +
-                    "AND goles_casa IS NOT NULL AND goles_visita IS NOT NULL LIMIT 1";
+    private static final String SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS_EN_TEMPORADA =
+            "SELECT 1 FROM partidos p JOIN jornadas j ON p.id_jornada = j.id_jornada " +
+                    "WHERE j.id_temporada = ? AND (p.id_equipo_casa = ? OR p.id_equipo_visita = ?) " +
+                    "AND p.goles_casa IS NOT NULL AND p.goles_visita IS NOT NULL LIMIT 1";
 
-    private static final String SQL_HAY_PARTIDOS_JUGADOS =
-            "SELECT 1 FROM partidos WHERE goles_casa IS NOT NULL AND goles_visita IS NOT NULL LIMIT 1";
+    private static final String SQL_HAY_PARTIDOS_JUGADOS_EN_TEMPORADA =
+            "SELECT 1 FROM partidos p JOIN jornadas j ON p.id_jornada = j.id_jornada " +
+                    "WHERE j.id_temporada = ? AND p.goles_casa IS NOT NULL AND p.goles_visita IS NOT NULL LIMIT 1";
 
     private static final String SQL_DELETE_PARTIDOS_DE_EQUIPO =
             "DELETE FROM partidos WHERE id_equipo_casa = ? OR id_equipo_visita = ?";
@@ -108,23 +110,26 @@ public class EquipoDatos {
         }
     }
 
-    /** Verifica si hay partidos jugados en alguna temporada. */
-    public boolean hayPartidosJugados() {
+    /** Verifica si hay partidos jugados en la temporada indicada. */
+    public boolean hayPartidosJugadosEnTemporada(int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_HAY_PARTIDOS_JUGADOS);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next();
+             PreparedStatement ps = con.prepareStatement(SQL_HAY_PARTIDOS_JUGADOS_EN_TEMPORADA)) {
+            ps.setInt(1, idTemporada);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         } catch (SQLException e) {
             return true;
         }
     }
 
-    /** Verifica si un equipo ha jugado algún partido (tiene resultados). */
-    public boolean equipoTienePartidosJugados(int idEquipo) {
+    /** Verifica si un equipo ha jugado algún partido en la temporada indicada. */
+    public boolean equipoTienePartidosJugadosEnTemporada(int idEquipo, int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS)) {
-            ps.setInt(1, idEquipo);
+             PreparedStatement ps = con.prepareStatement(SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS_EN_TEMPORADA)) {
+            ps.setInt(1, idTemporada);
             ps.setInt(2, idEquipo);
+            ps.setInt(3, idEquipo);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
