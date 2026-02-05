@@ -93,6 +93,10 @@ public class JornadaController {
 
         mostrarJornada(jornadaActual);
         actualizarLabelSimulacion();
+
+        if (primeraJornadaNoSimulada < 1 && todasLasJornadas != null && equipos != null) {
+            javafx.application.Platform.runLater(() -> mostrarCampeonYIniciarNuevaTemporada());
+        }
     }
 
     private void configurarTabla() {
@@ -347,17 +351,12 @@ public class JornadaController {
         List<EquipoDTO> tabla = temporadaDatos.obtenerTablaPosiciones(idTemporada, equipos);
         String campeon = tabla.isEmpty() ? "N/A" : tabla.get(0).getNombre();
 
-        ButtonType btnSiguiente = new ButtonType("Start next season", ButtonBar.ButtonData.OK_DONE);
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("¡Temporada finalizada!");
         alert.setHeaderText("Campeón de la Premier League");
         alert.setContentText(campeon + " es el campeón de la temporada.");
-        alert.getButtonTypes().setAll(btnSiguiente);
-        alert.showAndWait().ifPresent(bt -> {
-            if (bt == btnSiguiente) {
-                iniciarNuevaTemporada();
-            }
-        });
+        alert.showAndWait();
+        iniciarNuevaTemporada();
     }
 
     private void iniciarNuevaTemporada() {
