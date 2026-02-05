@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Premier League - Base de datos completa
 -- Motor: MySQL 8.x
--- Uso: ejecutar en MySQL Workbench o línea de comandos
+-- Uso: ejecutar en MySQL Workbench o linea de comandos
 -- =============================================================================
 
 SET NAMES utf8mb4;
@@ -36,7 +36,7 @@ CREATE TABLE equipos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
--- 2. TEMPORADAS (ediciones de la liga)
+-- 2. TEMPORADAS (ediciones de liga)
 -- -----------------------------------------------------------------------------
 CREATE TABLE temporadas (
   id_temporada INT          NOT NULL AUTO_INCREMENT,
@@ -70,7 +70,7 @@ CREATE TABLE jornadas (
 
 -- -----------------------------------------------------------------------------
 -- 4. PARTIDOS (con resultado: goles y estado)
--- Un partido pertenece a una jornada y a una temporada (vía jornada).
+-- Un partido pertenece a una jornada y a una temporada (via jornada).
 -- Local y visitante son FK a equipos.
 -- -----------------------------------------------------------------------------
 CREATE TABLE partidos (
@@ -78,7 +78,7 @@ CREATE TABLE partidos (
   id_jornada     INT     NOT NULL,
   id_equipo_casa INT     NOT NULL,
   id_equipo_visita INT   NOT NULL,
-  goles_casa     SMALLINT NULL COMMENT 'NULL = no jugado; >= 0 = resultado',
+  goles_casa     SMALLINT NULL COMMENT 'NULL = no jugado; >= 0 = resultado final',
   goles_visita   SMALLINT NULL,
   estado         ENUM('PENDIENTE','JUGADO','APLAZADO') NOT NULL DEFAULT 'PENDIENTE',
   fecha_hora     DATETIME NULL,

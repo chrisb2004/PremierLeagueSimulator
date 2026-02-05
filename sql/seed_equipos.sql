@@ -1,5 +1,5 @@
 -- Opcional: insertar los 20 equipos de ejemplo (mismos IDs que el XML original)
--- Ejecutar después de schema.sql. Si la tabla ya tiene datos, puede fallar por UNIQUE.
+-- Ejecutar despues de schema.sql. Si la tabla ya tiene datos, puede fallar por UNIQUE.
 
 USE premier_league_db;
 

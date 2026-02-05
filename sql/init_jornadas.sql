@@ -1,5 +1,5 @@
 -- Crear las 38 jornadas para cada temporada (25/26 = id 1, 24/25 = id 2)
--- Ejecutar después de schema.sql.
+-- Ejecutar despues de schema.sql.
 
 USE premier_league_db;
 
