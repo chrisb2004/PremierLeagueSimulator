@@ -40,7 +40,7 @@ Ejecuta los scripts en este orden (cada uno con **Execute** / rayo):
 | Orden | Script | Qué hace |
 |-------|--------|----------|
 | 1 | `sql/schema.sql` | Crea la base `premier_league_db`, tablas **equipos**, **temporadas**, **jornadas**, **partidos** y una temporada inicial. |
-| 2 | `sql/init_jornadas.sql` | Crea las 38 jornadas de la temporada 2024-2025. |
+| 2 | `sql/init_jornadas.sql` | Crea las 38 jornadas de la temporada 25/26. |
 | 3 | `sql/seed_equipos.sql` | (Opcional) Inserta los 20 equipos de ejemplo para poder generar el calendario. |
 
 1. Con la conexión abierta, **File → Open SQL Script** (o **Ctrl+Shift+O**).
@@ -55,7 +55,7 @@ Ejecuta los scripts en este orden (cada uno con **Execute** / rayo):
 | Tabla | Descripción | PK | FK / Notas |
 |-------|-------------|----|------------|
 | **equipos** | Equipos de la liga | `id_equipo` | — |
-| **temporadas** | Ediciones de la liga (ej. 2024-2025) | `id_temporada` | — |
+| **temporadas** | Ediciones de la liga (ej. 25/26) | `id_temporada` | — |
 | **jornadas** | Fechas del calendario (1–38 por temporada) | `id_jornada` | `id_temporada` → temporadas |
 | **partidos** | Partidos con local/visitante y resultado | `id_partido` | `id_jornada` → jornadas, `id_equipo_casa` → equipos, `id_equipo_visita` → equipos |
 

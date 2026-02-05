@@ -366,7 +366,7 @@ public class JornadaController {
 
         int anioInicio = anios[1];
         int anioFin = anioInicio + 1;
-        String nombreNueva = anioInicio + "-" + anioFin;
+        String nombreNueva = String.format("%02d/%02d", anioInicio % 100, anioFin % 100);
 
         int idNueva = temporadaDatos.crearNuevaTemporada(nombreNueva, anioInicio, anioFin);
         if (idNueva <= 0) {

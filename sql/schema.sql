@@ -40,7 +40,7 @@ CREATE TABLE equipos (
 -- -----------------------------------------------------------------------------
 CREATE TABLE temporadas (
   id_temporada INT          NOT NULL AUTO_INCREMENT,
-  nombre       VARCHAR(40)  NOT NULL COMMENT 'Ej: 2024-2025',
+  nombre       VARCHAR(40)  NOT NULL COMMENT 'Ej: 25/26',
   anio_inicio  SMALLINT     NOT NULL,
   anio_fin     SMALLINT     NOT NULL,
   fecha_inicio DATE         NULL,
@@ -109,5 +109,4 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- Datos iniciales opcionales: una temporada activa
 -- -----------------------------------------------------------------------------
 INSERT INTO temporadas (nombre, anio_inicio, anio_fin, activa) VALUES
-  ('2025-2026', 2025, 2026, 1),
-  ('2024-2025', 2024, 2025, 0);
+  ('25/26', 2025, 2026, 1);
