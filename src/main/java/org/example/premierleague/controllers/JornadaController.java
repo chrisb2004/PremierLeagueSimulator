@@ -21,6 +21,7 @@ import org.example.premierleague.logica.EquipoLogica;
 import org.example.premierleague.logica.EstadisticasManager;
 import org.example.premierleague.logica.JornadaLogica;
 import org.example.premierleague.logica.JornadaSimulacionLogica;
+import org.example.premierleague.logica.SelectedTemporada;
 
 import java.util.List;
 
@@ -53,6 +54,7 @@ public class JornadaController {
     private int jornadaActual = 1;
     private int jornadaTarget = 1;
     private final EquipoLogica equipoLogica = new EquipoLogica();
+    private final JornadaDatos jornadaDatos = new JornadaDatos();
     private final JornadaLogica jornadaLogica = new JornadaLogica();
     private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
     private final JornadaSimulacionLogica simulacionLogica = JornadaSimulacionLogica.getInstancia();
@@ -146,27 +148,37 @@ public class JornadaController {
     private void cargarEquiposYGenerarJornadas() {
         try {
             equipos = equipoLogica.cargarEquipos();
-            
+
             if (equipos.size() != 20) {
-                mostrarError("Error", 
+                mostrarError("Error",
                     "Se requieren exactamente 20 equipos para generar las jornadas.\n" +
                     "Actualmente hay " + equipos.size() + " equipos registrados.");
                 return;
             }
 
-            if (todasLasJornadas == null || todasLasJornadas.isEmpty()) {
+            int idTemporada = SelectedTemporada.getId();
+            if (idTemporada <= 0) idTemporada = 1;
+
+            try {
+                List<List<PartidoDTO>> cargado = jornadaDatos.cargarCalendarioParaTemporada(idTemporada, equipos);
+                if (cargado != null && !cargado.isEmpty()) {
+                    todasLasJornadas = cargado;
+                } else {
+                    todasLasJornadas = jornadaLogica.generarJornadas(equipos);
+                    simulacionLogica.asegurarCalendarioPersistido(todasLasJornadas);
+                }
+            } catch (Exception ex) {
                 todasLasJornadas = jornadaLogica.generarJornadas(equipos);
                 try {
                     simulacionLogica.asegurarCalendarioPersistido(todasLasJornadas);
-                } catch (Exception ex) {
-                    mostrarError("Error", "No se pudo guardar el calendario en la base de datos: " + ex.getMessage());
+                } catch (Exception e2) {
+                    mostrarError("Error", "No se pudo guardar el calendario en la base de datos: " + e2.getMessage());
                 }
             }
 
             if (estadisticasManager.obtenerEquiposConEstadisticas().isEmpty()) {
                 estadisticasManager.inicializarEstadisticas(equipos);
             }
-            
         } catch (Exception e) {
             mostrarError("Error al cargar equipos", e.getMessage());
         }

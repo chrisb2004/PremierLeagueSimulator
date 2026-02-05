@@ -109,4 +109,5 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- Datos iniciales opcionales: una temporada activa
 -- -----------------------------------------------------------------------------
 INSERT INTO temporadas (nombre, anio_inicio, anio_fin, activa) VALUES
-  ('2024-2025', 2024, 2025, 1);
+  ('2025-2026', 2025, 2026, 1),
+  ('2024-2025', 2024, 2025, 0);

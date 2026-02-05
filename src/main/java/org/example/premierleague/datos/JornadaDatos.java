@@ -2,6 +2,7 @@ package org.example.premierleague.datos;
 
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.dto.PartidoDTO;
+import org.example.premierleague.logica.SelectedTemporada;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -48,7 +49,7 @@ public class JornadaDatos {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
 
         try (Connection con = ConnectionFactory.getConnection()) {
-            int idTemporada = obtenerTemporadaActiva(con);
+            int idTemporada = getIdTemporadaParaUso(con);
             if (idTemporada <= 0) {
                 throw new IllegalStateException("No hay temporada activa en la base de datos. Ejecute schema.sql e init_jornadas.sql.");
             }
@@ -90,7 +91,7 @@ public class JornadaDatos {
         }
 
         try (Connection con = ConnectionFactory.getConnection()) {
-            int idTemporada = obtenerTemporadaActiva(con);
+            int idTemporada = getIdTemporadaParaUso(con);
             if (idTemporada <= 0) return;
 
             Map<Integer, Integer> numeroToIdJornada = cargarMapaJornadas(con, idTemporada);
@@ -122,6 +123,43 @@ public class JornadaDatos {
     }
 
     /**
+     * Carga desde la BD el calendario completo (38 jornadas con partidos y resultados) para una temporada.
+     * Devuelve null si no hay jornadas/partidos para esa temporada (habrá que generar y persistir).
+     */
+    public List<List<PartidoDTO>> cargarCalendarioParaTemporada(int idTemporada, List<EquipoDTO> equipos) throws Exception {
+        if (equipos == null || equipos.isEmpty()) return null;
+        Map<Integer, EquipoDTO> porId = new HashMap<>();
+        for (EquipoDTO e : equipos) porId.put(e.getIdEquipo(), e);
+
+        try (Connection con = ConnectionFactory.getConnection()) {
+            Map<Integer, Integer> numeroToIdJornada = cargarMapaJornadas(con, idTemporada);
+            if (numeroToIdJornada.size() < 38) return null;
+
+            List<List<PartidoDTO>> resultado = new ArrayList<>(38);
+            for (int n = 1; n <= 38; n++) {
+                Integer idJornada = numeroToIdJornada.get(n);
+                if (idJornada == null) return null;
+                List<int[]> rows = cargarResultadosJornada(con, idJornada);
+                List<PartidoDTO> partidos = new ArrayList<>();
+                for (int[] r : rows) {
+                    EquipoDTO casa = porId.get(r[0]);
+                    EquipoDTO visita = porId.get(r[1]);
+                    if (casa == null || visita == null) continue;
+                    PartidoDTO p = new PartidoDTO(casa, visita);
+                    p.setGolesCasa(r[2] >= 0 ? r[2] : -1);
+                    p.setGolesVisita(r[3] >= 0 ? r[3] : -1);
+                    partidos.add(p);
+                }
+                if (partidos.isEmpty()) return null;
+                resultado.add(partidos);
+            }
+            return resultado;
+        } catch (SQLException e) {
+            throw new Exception("Error cargando calendario: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * Asegura que existan las filas de partidos en la BD para el calendario generado en memoria.
      * Llamar después de JornadaLogica.generarJornadas() para que los partidos queden registrados.
      */
@@ -129,7 +167,7 @@ public class JornadaDatos {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
 
         try (Connection con = ConnectionFactory.getConnection()) {
-            int idTemporada = obtenerTemporadaActiva(con);
+            int idTemporada = getIdTemporadaParaUso(con);
             if (idTemporada <= 0) return;
 
             Map<Integer, Integer> numeroToIdJornada = cargarMapaJornadas(con, idTemporada);
@@ -152,7 +190,10 @@ public class JornadaDatos {
         }
     }
 
-    private int obtenerTemporadaActiva(Connection con) throws SQLException {
+    /** Usa la temporada seleccionada en la UI si hay una; si no, la temporada activa en BD. */
+    private int getIdTemporadaParaUso(Connection con) throws SQLException {
+        int selected = SelectedTemporada.getId();
+        if (selected > 0) return selected;
         try (PreparedStatement ps = con.prepareStatement(SQL_TEMPORADA_ACTIVA);
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;

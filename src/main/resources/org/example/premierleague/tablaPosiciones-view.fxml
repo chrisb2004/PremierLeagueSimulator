@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -10,7 +11,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="504.0" prefWidth="731.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.TablaPosicionesController">
+<BorderPane fx:id="rootPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="907.0" prefWidth="1222.0" style="-fx-background-color: #37003C;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.TablaPosicionesController">
    <center>
       <TableView fx:id="tblPosiciones" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
           <columns>
@@ -33,15 +34,17 @@
    <top>
       <VBox prefHeight="58.0" prefWidth="731.0" BorderPane.alignment="CENTER">
          <children>
-            <HBox prefHeight="100.0" prefWidth="200.0">
+            <HBox prefHeight="100.0" prefWidth="200.0" alignment="CENTER_LEFT" spacing="15.0">
                <children>
-                  <Label text="Premier League Tabla de Posiciones">
+                  <Label text="Premier League Tabla de Posiciones" textFill="WHITE">
                      <HBox.margin>
                         <Insets left="10.0" top="10.0" />
                      </HBox.margin>
                   </Label>
-                  <Region prefHeight="58.0" prefWidth="266.0" />
-                   <Button mnemonicParsing="false" onAction="#irAJornadas" style="-fx-background-color: #006aff;" text="Ver jornadas" textFill="WHITE">
+                  <Label text="Temporada:" textFill="WHITE" />
+                  <ComboBox fx:id="comboTemporadas" prefWidth="120.0" onAction="#onTemporadaChanged" />
+                  <Region prefHeight="58.0" prefWidth="515.0" HBox.hgrow="ALWAYS" />
+                   <Button mnemonicParsing="false" onAction="#irAJornadas" style="-fx-background-color: #00D6DE;" text="Ver jornadas" textFill="WHITE">
                      <padding>
                         <Insets bottom="7.0" left="7.0" right="7.0" top="7.0" />
                      </padding>
@@ -49,7 +52,7 @@
                         <Insets right="15.0" top="13.0" />
                      </HBox.margin>
                    </Button>
-                   <Button alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#irAEquipos" style="-fx-background-color: #006aff;" text="Agregar / Editar equipos" textFill="WHITE">
+                   <Button alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#irAEquipos" style="-fx-background-color: #00D6DE;" text="Agregar / Editar equipos" textFill="WHITE">
                        <HBox.margin>
                            <Insets top="13.0" />
                        </HBox.margin>

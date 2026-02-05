@@ -11,6 +11,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 
 import javafx.scene.Scene;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.BorderPane;
@@ -18,11 +19,11 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 import org.example.premierleague.datos.EquipoDatos;
+import org.example.premierleague.datos.TemporadaDatos;
 import org.example.premierleague.dto.EquipoDTO;
+import org.example.premierleague.dto.TemporadaDTO;
 import org.example.premierleague.logica.EquipoLogica;
-import org.example.premierleague.logica.EstadisticasManager;
-import org.example.premierleague.logica.JornadaLogica;
-import org.example.premierleague.logica.JornadaSimulacionLogica;
+import org.example.premierleague.logica.SelectedTemporada;
 
 import java.util.Comparator;
 import java.util.List;
@@ -30,6 +31,7 @@ import java.util.List;
 public class TablaPosicionesController {
 
     @FXML private BorderPane rootPane;
+    @FXML private ComboBox<TemporadaDTO> comboTemporadas;
     @FXML private TableView<EquipoDTO> tblPosiciones;
     @FXML private TableColumn<EquipoDTO, Number> colPosicion;
     @FXML private TableColumn<EquipoDTO, String> colName;
@@ -44,14 +46,31 @@ public class TablaPosicionesController {
 
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
     private final EquipoLogica logica = new EquipoLogica();
-    private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
-    private final JornadaLogica jornadaLogica = new JornadaLogica();
-    private final JornadaSimulacionLogica simulacionLogica = JornadaSimulacionLogica.getInstancia();
+    private final TemporadaDatos temporadaDatos = new TemporadaDatos();
 
     @FXML
     public void initialize() {
         configurarColumnas();
+        cargarComboTemporadas();
         cargarYActualizarTabla();
+    }
+
+    private void cargarComboTemporadas() {
+        List<TemporadaDTO> temporadas = temporadaDatos.listarTemporadas();
+        comboTemporadas.getItems().setAll(temporadas);
+        if (!temporadas.isEmpty()) {
+            comboTemporadas.getSelectionModel().selectFirst();
+            SelectedTemporada.setId(comboTemporadas.getValue().getIdTemporada());
+        }
+    }
+
+    @FXML
+    private void onTemporadaChanged() {
+        TemporadaDTO sel = comboTemporadas.getValue();
+        if (sel != null) {
+            SelectedTemporada.setId(sel.getIdTemporada());
+            cargarYActualizarTabla();
+        }
     }
 
     private void configurarColumnas() {
@@ -98,59 +117,25 @@ public class TablaPosicionesController {
     private void cargarYActualizarTabla() {
         try {
             List<EquipoDTO> equiposBase = logica.cargarEquipos();
-            List<EquipoDTO> equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
-
-            if (equiposConStats.isEmpty() && !equiposBase.isEmpty()) {
-                estadisticasManager.inicializarEstadisticas(equiposBase);
-                equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
-
-                cargarResultadosJornadasGuardados(equiposBase);
-            }
-
-            equiposConStats = estadisticasManager.obtenerEquiposConEstadisticas();
-            data.setAll(equiposConStats);
-
-            data.sort(Comparator
-                .comparing((EquipoDTO e) -> e.getPuntos()).reversed()
-                .thenComparing((EquipoDTO e) -> e.getDiferenciaGoles()).reversed()
-                .thenComparing((EquipoDTO e) -> e.getGolesAFavor()).reversed()
-            );
-            
-            tblPosiciones.setItems(data);
-            
-        } catch (Exception e) {
-            data.clear();
-        }
-    }
-
-    private void cargarResultadosJornadasGuardados(List<EquipoDTO> equipos) {
-        try {
-            if (equipos.size() != 20) {
+            if (equiposBase.isEmpty()) {
+                data.clear();
+                tblPosiciones.setItems(data);
                 return;
             }
 
-            List<List<org.example.premierleague.dto.PartidoDTO>> todasLasJornadas = 
-                obtenerOJenerarJornadas(equipos);
+            int idTemporada = SelectedTemporada.getId();
+            if (idTemporada <= 0 && !comboTemporadas.getItems().isEmpty()) {
+                TemporadaDTO first = comboTemporadas.getItems().get(0);
+                idTemporada = first.getIdTemporada();
+                SelectedTemporada.setId(idTemporada);
+            }
 
-            simulacionLogica.cargarResultadosGuardados(todasLasJornadas, equipos);
-            
-        } catch (Exception e) {}
-    }
-
-    private List<List<org.example.premierleague.dto.PartidoDTO>> obtenerOJenerarJornadas(List<EquipoDTO> equipos) {
-        List<List<org.example.premierleague.dto.PartidoDTO>> jornadas = 
-            org.example.premierleague.controllers.JornadaController.getTodasLasJornadas();
-        
-        if (jornadas != null && !jornadas.isEmpty()) {
-            return jornadas;
+            List<EquipoDTO> equiposConStats = temporadaDatos.obtenerTablaPosiciones(idTemporada, equiposBase);
+            data.setAll(equiposConStats);
+            tblPosiciones.setItems(data);
+        } catch (Exception e) {
+            data.clear();
         }
-
-        List<List<org.example.premierleague.dto.PartidoDTO>> nuevasJornadas = 
-            jornadaLogica.generarJornadas(equipos);
-
-        org.example.premierleague.controllers.JornadaController.setTodasLasJornadas(nuevasJornadas);
-        
-        return nuevasJornadas;
     }
 
     @FXML private void irAEquipos() {
