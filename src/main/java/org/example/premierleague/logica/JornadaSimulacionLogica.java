@@ -141,6 +141,12 @@ public class JornadaSimulacionLogica {
         return jornadasSimuladas.contains(numeroJornada);
     }
 
+    /** Limpia el estado para empezar una nueva temporada. */
+    public void reiniciarParaNuevaTemporada() {
+        jornadasSimuladas.clear();
+        resultadosCargados = false;
+    }
+
     public int obtenerSiguienteJornadaObjetivo(int jornadaFin, int totalJornadas) {
         int siguienteJornadaNoSimulada = jornadaFin + 1;
         while (siguienteJornadaNoSimulada <= totalJornadas && 

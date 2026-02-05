@@ -19,6 +19,7 @@ import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.datos.JornadaDatos;
 import org.example.premierleague.logica.EquipoLogica;
 import org.example.premierleague.logica.EstadisticasManager;
+import org.example.premierleague.datos.TemporadaDatos;
 import org.example.premierleague.logica.JornadaLogica;
 import org.example.premierleague.logica.JornadaSimulacionLogica;
 import org.example.premierleague.logica.SelectedTemporada;
@@ -55,6 +56,7 @@ public class JornadaController {
     private int jornadaTarget = 1;
     private final EquipoLogica equipoLogica = new EquipoLogica();
     private final JornadaDatos jornadaDatos = new JornadaDatos();
+    private final TemporadaDatos temporadaDatos = new TemporadaDatos();
     private final JornadaLogica jornadaLogica = new JornadaLogica();
     private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
     private final JornadaSimulacionLogica simulacionLogica = JornadaSimulacionLogica.getInstancia();
@@ -274,9 +276,14 @@ public class JornadaController {
 
             notificarActualizacionTablaPosiciones();
 
-            // Mostrar mensaje de confirmación
-            mostrarInfo("Simulación completada", 
-                "Se simularon " + jornadasSimuladasCount + " jornada(s) exitosamente.");
+            int siguienteNoSimulada = simulacionLogica.encontrarPrimeraJornadaNoSimulada(todasLasJornadas.size());
+
+            if (siguienteNoSimulada < 1) {
+                mostrarCampeonYIniciarNuevaTemporada();
+            } else {
+                mostrarInfo("Simulación completada",
+                    "Se simularon " + jornadasSimuladasCount + " jornada(s) exitosamente.");
+            }
         } catch (Exception e) {
             mostrarError("Error", "Error al simular jornadas: " + e.getMessage());
         }
@@ -333,5 +340,48 @@ public class JornadaController {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+
+    private void mostrarCampeonYIniciarNuevaTemporada() {
+        int idTemporada = SelectedTemporada.getId();
+        List<EquipoDTO> tabla = temporadaDatos.obtenerTablaPosiciones(idTemporada, equipos);
+        String campeon = tabla.isEmpty() ? "N/A" : tabla.get(0).getNombre();
+
+        ButtonType btnSiguiente = new ButtonType("Start next season", ButtonBar.ButtonData.OK_DONE);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("¡Temporada finalizada!");
+        alert.setHeaderText("Campeón de la Premier League");
+        alert.setContentText(campeon + " es el campeón de la temporada.");
+        alert.getButtonTypes().setAll(btnSiguiente);
+        alert.showAndWait().ifPresent(bt -> {
+            if (bt == btnSiguiente) {
+                iniciarNuevaTemporada();
+            }
+        });
+    }
+
+    private void iniciarNuevaTemporada() {
+        int idActual = SelectedTemporada.getId();
+        int[] anios = temporadaDatos.obtenerAniosTemporada(idActual);
+        if (anios == null) return;
+
+        int anioInicio = anios[1];
+        int anioFin = anioInicio + 1;
+        String nombreNueva = anioInicio + "-" + anioFin;
+
+        int idNueva = temporadaDatos.crearNuevaTemporada(nombreNueva, anioInicio, anioFin);
+        if (idNueva <= 0) {
+            mostrarError("Error", "No se pudo crear la nueva temporada.");
+            return;
+        }
+
+        temporadaDatos.crearJornadasParaTemporada(idNueva);
+
+        SelectedTemporada.setId(idNueva);
+        setTodasLasJornadas(null);
+        simulacionLogica.reiniciarParaNuevaTemporada();
+        estadisticasManager.resetearEstadisticas();
+
+        irATablaPosiciones();
     }
 }

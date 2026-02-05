@@ -14,6 +14,15 @@ public class TemporadaDatos {
     private static final String SQL_LISTAR_TEMPORADAS =
             "SELECT id_temporada, nombre FROM temporadas ORDER BY anio_inicio DESC";
 
+    private static final String SQL_ANIO_TEMPORADA =
+            "SELECT anio_inicio, anio_fin FROM temporadas WHERE id_temporada = ?";
+
+    private static final String SQL_INSERT_TEMPORADA =
+            "INSERT INTO temporadas (nombre, anio_inicio, anio_fin, activa) VALUES (?, ?, ?, 1)";
+
+    private static final String SQL_INSERT_JORNADA =
+            "INSERT INTO jornadas (id_temporada, numero) VALUES (?, ?)";
+
     private static final String SQL_PARTIDOS_JUGADOS_POR_TEMPORADA =
             "SELECT p.id_equipo_casa, p.id_equipo_visita, p.goles_casa, p.goles_visita " +
                     "FROM partidos p " +
@@ -105,5 +114,52 @@ public class TemporadaDatos {
                 .thenComparingInt(EquipoDTO::getDiferenciaGoles).reversed()
                 .thenComparingInt(EquipoDTO::getGolesAFavor).reversed());
         return resultado;
+    }
+
+    /** Obtiene anio_inicio y anio_fin de una temporada. Devuelve null si no existe. */
+    public int[] obtenerAniosTemporada(int idTemporada) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_ANIO_TEMPORADA)) {
+            ps.setInt(1, idTemporada);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new int[]{rs.getInt("anio_inicio"), rs.getInt("anio_fin")};
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error obteniendo temporada: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    /** Crea una nueva temporada y devuelve su id. */
+    public int crearNuevaTemporada(String nombre, int anioInicio, int anioFin) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_INSERT_TEMPORADA, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, nombre);
+            ps.setInt(2, anioInicio);
+            ps.setInt(3, anioFin);
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error creando temporada: " + e.getMessage(), e);
+        }
+        return 0;
+    }
+
+    /** Crea las 38 jornadas para una temporada. */
+    public void crearJornadasParaTemporada(int idTemporada) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_INSERT_JORNADA)) {
+            for (int n = 1; n <= 38; n++) {
+                ps.setInt(1, idTemporada);
+                ps.setInt(2, n);
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error creando jornadas: " + e.getMessage(), e);
+        }
     }
 }
