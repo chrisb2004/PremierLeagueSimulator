@@ -78,7 +78,7 @@ CREATE TABLE partidos (
   id_jornada     INT     NOT NULL,
   id_equipo_casa INT     NOT NULL,
   id_equipo_visita INT   NOT NULL,
-  goles_casa     SMALLINT NULL COMMENT 'NULL = no jugado; >= 0 = resultado final',
+  goles_casa     SMALLINT NULL COMMENT 'NULL = no jugado; 0 o mas = goles',
   goles_visita   SMALLINT NULL,
   estado         ENUM('PENDIENTE','JUGADO','APLAZADO') NOT NULL DEFAULT 'PENDIENTE',
   fecha_hora     DATETIME NULL,
