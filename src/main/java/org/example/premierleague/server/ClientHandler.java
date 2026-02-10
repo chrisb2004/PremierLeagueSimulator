@@ -162,7 +162,8 @@ public class ClientHandler implements Runnable {
                 case "ASEGURAR_CALENDARIO": {
                     if (p.length < 3) return "ERR|Formato: ASEGURAR_CALENDARIO|idTemporada|payload";
                     int idTemporada = Integer.parseInt(p[1].trim());
-                    List<List<PartidoDTO>> cal = parsearCalendario(p[2], equipoDao.listarActivos());
+                    String payloadRaw = p.length > 3 ? String.join("|", java.util.Arrays.copyOfRange(p, 2, p.length)) : p[2];
+                    List<List<PartidoDTO>> cal = parsearCalendario(payloadRaw, equipoDao.listarActivos());
                     if (cal == null) return "ERR|Payload calendario invalido";
                     jornadaDao.asegurarCalendarioPersistido(idTemporada, cal);
                     return "OK|Calendario persistido";
@@ -170,7 +171,14 @@ public class ClientHandler implements Runnable {
                 case "GUARDAR_JORNADAS": {
                     if (p.length < 3) return "ERR|Formato: GUARDAR_JORNADAS|idTemporada|payload";
                     int idTemporada = Integer.parseInt(p[1].trim());
-                    List<List<PartidoDTO>> cal = parsearCalendario(p[2], equipoDao.listarActivos());
+                    // #region agent log
+                    String payloadRaw = p.length > 3 ? String.join("|", java.util.Arrays.copyOfRange(p, 2, p.length)) : p[2];
+                    List<List<PartidoDTO>> calLog = parsearCalendario(payloadRaw, equipoDao.listarActivos());
+                    try (java.io.FileWriter fw = new java.io.FileWriter("/Users/chrisb04/Documents/Progra #3/PremierLeagueFinal/.cursor/debug.log", true)) {
+                        fw.write("{\"hypothesisId\":\"H1\",\"location\":\"ClientHandler:GUARDAR_JORNADAS\",\"message\":\"Payload split check\",\"data\":{\"pLength\":" + p.length + ",\"p2Len\":" + (p[2] != null ? p[2].length() : 0) + ",\"payloadRawLen\":" + payloadRaw.length() + ",\"idTemporada\":" + idTemporada + ",\"calSize\":" + (calLog != null ? calLog.size() : -1) + "}}\n");
+                    } catch (Exception _) {}
+                    // #endregion
+                    List<List<PartidoDTO>> cal = calLog;
                     if (cal == null) return "ERR|Payload calendario invalido";
                     jornadaDao.guardarJornadas(idTemporada, cal);
                     return "OK|Resultados guardados";
