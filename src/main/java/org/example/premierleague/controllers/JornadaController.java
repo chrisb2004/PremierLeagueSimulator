@@ -13,18 +13,20 @@ import javafx.scene.layout.BorderPane;
 
 import javafx.stage.Stage;
 
+import org.example.premierleague.client.ClientConfig;
+import org.example.premierleague.client.JornadaServiceClient;
+import org.example.premierleague.client.TemporadaServiceClient;
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.dto.PartidoDTO;
-import org.example.premierleague.datos.EquipoDatos;
-import org.example.premierleague.datos.JornadaDatos;
 import org.example.premierleague.logica.EquipoLogica;
 import org.example.premierleague.logica.EstadisticasManager;
-import org.example.premierleague.datos.TemporadaDatos;
 import org.example.premierleague.logica.JornadaLogica;
 import org.example.premierleague.logica.JornadaSimulacionLogica;
 import org.example.premierleague.logica.SelectedTemporada;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class JornadaController {
 
@@ -55,9 +57,8 @@ public class JornadaController {
     private int jornadaActual = 1;
     private int jornadaTarget = 1;
     private final EquipoLogica equipoLogica = new EquipoLogica();
-    private final JornadaDatos jornadaDatos = new JornadaDatos();
-    private final TemporadaDatos temporadaDatos = new TemporadaDatos();
     private final JornadaLogica jornadaLogica = new JornadaLogica();
+    private static final ExecutorService BG = Executors.newCachedThreadPool();
     private final EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
     private final JornadaSimulacionLogica simulacionLogica = JornadaSimulacionLogica.getInstancia();
     private List<EquipoDTO> equipos;
@@ -65,7 +66,9 @@ public class JornadaController {
     @FXML public void initialize() {
         configurarTabla();
         cargarEquiposYGenerarJornadas();
+    }
 
+    private void finalizarCargaJornadas() {
         try {
             if (todasLasJornadas != null && equipos != null) {
                 simulacionLogica.cargarResultadosGuardados(todasLasJornadas, equipos);
@@ -73,29 +76,15 @@ public class JornadaController {
         } catch (Exception e) {
             mostrarError("Error", "Error al cargar resultados guardados: " + e.getMessage());
         }
-
-        int primeraJornadaNoSimulada;
-
-        if (todasLasJornadas != null) {
-            primeraJornadaNoSimulada =
-                    simulacionLogica.encontrarPrimeraJornadaNoSimulada(todasLasJornadas.size());
-        } else {
-            primeraJornadaNoSimulada = 1;
-        }
-
+        int primeraJornadaNoSimulada = todasLasJornadas != null
+                ? simulacionLogica.encontrarPrimeraJornadaNoSimulada(todasLasJornadas.size())
+                : 1;
         jornadaActual = 1;
-
-        if (primeraJornadaNoSimulada > 0) {
-            jornadaTarget = primeraJornadaNoSimulada;
-        } else {
-            jornadaTarget = 38;
-        }
-
+        jornadaTarget = primeraJornadaNoSimulada > 0 ? primeraJornadaNoSimulada : 38;
         mostrarJornada(jornadaActual);
         actualizarLabelSimulacion();
-
         if (primeraJornadaNoSimulada < 1 && todasLasJornadas != null && equipos != null) {
-            javafx.application.Platform.runLater(() -> mostrarCampeonYIniciarNuevaTemporada());
+            javafx.application.Platform.runLater(this::mostrarCampeonYIniciarNuevaTemporada);
         }
     }
 
@@ -152,42 +141,45 @@ public class JornadaController {
     }
 
     private void cargarEquiposYGenerarJornadas() {
-        try {
-            equipos = equipoLogica.cargarEquipos();
-
-            if (equipos.size() != 20) {
-                mostrarError("Error",
-                    "Se requieren exactamente 20 equipos para generar las jornadas.\n" +
-                    "Actualmente hay " + equipos.size() + " equipos registrados.");
-                return;
-            }
-
-            int idTemporada = SelectedTemporada.getId();
-            if (idTemporada <= 0) idTemporada = 1;
-
+        BG.execute(() -> {
             try {
-                List<List<PartidoDTO>> cargado = jornadaDatos.cargarCalendarioParaTemporada(idTemporada, equipos);
-                if (cargado != null && !cargado.isEmpty()) {
-                    todasLasJornadas = cargado;
-                } else {
-                    todasLasJornadas = jornadaLogica.generarJornadas(equipos);
-                    simulacionLogica.asegurarCalendarioPersistido(todasLasJornadas);
-                }
-            } catch (Exception ex) {
-                todasLasJornadas = jornadaLogica.generarJornadas(equipos);
-                try {
-                    simulacionLogica.asegurarCalendarioPersistido(todasLasJornadas);
-                } catch (Exception e2) {
-                    mostrarError("Error", "No se pudo guardar el calendario en la base de datos: " + e2.getMessage());
-                }
-            }
+                equipos = equipoLogica.cargarEquipos();
+                int idTemporada = SelectedTemporada.getId();
+                if (idTemporada <= 0) idTemporada = 1;
 
-            if (estadisticasManager.obtenerEquiposConEstadisticas().isEmpty()) {
-                estadisticasManager.inicializarEstadisticas(equipos);
+                if (equipos.size() != 20) {
+                    javafx.application.Platform.runLater(() -> mostrarError("Error",
+                        "Se requieren exactamente 20 equipos para generar las jornadas.\n" +
+                        "Actualmente hay " + equipos.size() + " equipos registrados."));
+                    return;
+                }
+
+                try (var jc = new JornadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                    List<List<PartidoDTO>> cargado = jc.cargarCalendarioParaTemporada(idTemporada, equipos);
+                    if (cargado != null && !cargado.isEmpty()) {
+                        todasLasJornadas = cargado;
+                    } else {
+                        todasLasJornadas = jornadaLogica.generarJornadas(equipos);
+                        simulacionLogica.asegurarCalendarioPersistido(todasLasJornadas);
+                    }
+                } catch (Exception ex) {
+                    todasLasJornadas = jornadaLogica.generarJornadas(equipos);
+                    try {
+                        simulacionLogica.asegurarCalendarioPersistido(todasLasJornadas);
+                    } catch (Exception e2) {
+                        javafx.application.Platform.runLater(() ->
+                            mostrarError("Error", "No se pudo guardar el calendario: " + e2.getMessage()));
+                    }
+                }
+
+                if (estadisticasManager.obtenerEquiposConEstadisticas().isEmpty()) {
+                    estadisticasManager.inicializarEstadisticas(equipos);
+                }
+                javafx.application.Platform.runLater(this::finalizarCargaJornadas);
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> mostrarError("Error al cargar equipos", e.getMessage()));
             }
-        } catch (Exception e) {
-            mostrarError("Error al cargar equipos", e.getMessage());
-        }
+        });
     }
 
     private void mostrarJornada(int numeroJornada) {
@@ -347,40 +339,48 @@ public class JornadaController {
     }
 
     private void mostrarCampeonYIniciarNuevaTemporada() {
-        int idTemporada = SelectedTemporada.getId();
-        List<EquipoDTO> tabla = temporadaDatos.obtenerTablaPosiciones(idTemporada, equipos);
-        String campeon = tabla.isEmpty() ? "N/A" : tabla.get(0).getNombre();
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("¡Temporada finalizada!");
-        alert.setHeaderText("Campeón de la Premier League");
-        alert.setContentText(campeon + " es el campeón de la temporada.");
-        alert.showAndWait();
-        iniciarNuevaTemporada();
+        BG.execute(() -> {
+            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                int idTemporada = SelectedTemporada.getId();
+                List<EquipoDTO> tabla = tc.obtenerTablaPosiciones(idTemporada, equipos);
+                String campeon = tabla.isEmpty() ? "N/A" : tabla.get(0).getNombre();
+                javafx.application.Platform.runLater(() -> {
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                    alert.setTitle("Temporada finalizada!");
+                    alert.setHeaderText("Campeon de la Premier League");
+                    alert.setContentText(campeon + " es el campeon de la temporada.");
+                    alert.showAndWait();
+                    iniciarNuevaTemporada();
+                });
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> mostrarError("Error", e.getMessage()));
+            }
+        });
     }
 
     private void iniciarNuevaTemporada() {
-        int idActual = SelectedTemporada.getId();
-        int[] anios = temporadaDatos.obtenerAniosTemporada(idActual);
-        if (anios == null) return;
-
-        int anioInicio = anios[1];
-        int anioFin = anioInicio + 1;
-        String nombreNueva = String.format("%02d/%02d", anioInicio % 100, anioFin % 100);
-
-        int idNueva = temporadaDatos.crearNuevaTemporada(nombreNueva, anioInicio, anioFin);
-        if (idNueva <= 0) {
-            mostrarError("Error", "No se pudo crear la nueva temporada.");
-            return;
-        }
-
-        temporadaDatos.crearJornadasParaTemporada(idNueva);
-
-        SelectedTemporada.setId(idNueva);
-        setTodasLasJornadas(null);
-        simulacionLogica.reiniciarParaNuevaTemporada();
-        estadisticasManager.resetearEstadisticas();
-
-        irATablaPosiciones();
+        BG.execute(() -> {
+            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                int idActual = SelectedTemporada.getId();
+                int[] anios = tc.obtenerAniosTemporada(idActual);
+                if (anios == null) return;
+                int anioInicio = anios[1];
+                int anioFin = anioInicio + 1;
+                String nombreNueva = String.format("%02d/%02d", anioInicio % 100, anioFin % 100);
+                int idNueva = tc.crearNuevaTemporada(nombreNueva, anioInicio, anioFin);
+                if (idNueva <= 0) {
+                    javafx.application.Platform.runLater(() -> mostrarError("Error", "No se pudo crear la nueva temporada."));
+                    return;
+                }
+                tc.crearJornadasParaTemporada(idNueva);
+                SelectedTemporada.setId(idNueva);
+                setTodasLasJornadas(null);
+                simulacionLogica.reiniciarParaNuevaTemporada();
+                estadisticasManager.resetearEstadisticas();
+                javafx.application.Platform.runLater(this::irATablaPosiciones);
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> mostrarError("Error", e.getMessage()));
+            }
+        });
     }
 }

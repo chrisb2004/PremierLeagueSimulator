@@ -1,7 +1,8 @@
 package org.example.premierleague.logica;
 
-import org.example.premierleague.datos.EquipoDatos;
-import org.example.premierleague.datos.TemporadaDatos;
+import org.example.premierleague.client.ClientConfig;
+import org.example.premierleague.client.EquipoServiceClientSocket;
+import org.example.premierleague.client.TemporadaServiceClient;
 import org.example.premierleague.dto.EquipoDTO;
 
 import java.util.HashSet;
@@ -11,44 +12,57 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class EquipoLogica {
 
-    private final EquipoDatos datos;
-
-    /** Usa la capa de datos por defecto (MySQL). */
-    public EquipoLogica() {
-        this(new EquipoDatos());
-    }
-
-    public EquipoLogica(EquipoDatos datos) {
-        this.datos = datos;
-    }
-
     public List<EquipoDTO> cargarEquipos() throws Exception {
-        return datos.cargar();
+        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+            return service.listar();
+        }
     }
 
-    public void guardarEquipos(List<EquipoDTO> equipos) throws Exception {
-        datos.guardar(equipos);
+    public int crearEquipo(EquipoDTO e, int idTemporada) throws Exception {
+        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+            return service.crear(e, idTemporada);
+        }
     }
 
-    public boolean hayPartidosJugadosEnTemporadaActual() {
+    public void actualizarEquipo(EquipoDTO e) throws Exception {
+        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+            service.actualizar(e);
+        }
+    }
+
+    public void eliminarEquipo(int id, int idTemporada) throws Exception {
+        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+            service.eliminar(id, idTemporada);
+        }
+    }
+
+    public boolean hayPartidosJugadosEnTemporadaActual() throws Exception {
         int idTemporada = SelectedTemporada.getId();
         if (idTemporada <= 0) {
-            var temporadas = new TemporadaDatos().listarTemporadas();
-            if (temporadas.isEmpty()) return false;
-            idTemporada = temporadas.get(0).getIdTemporada();
+            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                var temporadas = tc.listar();
+                if (temporadas.isEmpty()) return false;
+                idTemporada = temporadas.get(0).getIdTemporada();
+            }
         }
-        return datos.hayPartidosJugadosEnTemporada(idTemporada);
+        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+            return service.hayPartidosJugadosEnTemporada(idTemporada);
+        }
     }
 
     /** Verifica si el equipo ha jugado en la temporada actual (seleccionada). */
-    public boolean equipoTienePartidosJugadosEnTemporadaActual(int idEquipo) {
+    public boolean equipoTienePartidosJugadosEnTemporadaActual(int idEquipo) throws Exception {
         int idTemporada = SelectedTemporada.getId();
         if (idTemporada <= 0) {
-            var temporadas = new TemporadaDatos().listarTemporadas();
-            if (temporadas.isEmpty()) return false;
-            idTemporada = temporadas.get(0).getIdTemporada();
+            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                var temporadas = tc.listar();
+                if (temporadas.isEmpty()) return false;
+                idTemporada = temporadas.get(0).getIdTemporada();
+            }
         }
-        return datos.equipoTienePartidosJugadosEnTemporada(idEquipo, idTemporada);
+        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+            return service.equipoTienePartidosEnTemporada(idEquipo, idTemporada);
+        }
     }
 
     public int obtenerSiguienteId(List<EquipoDTO> equipos) {

@@ -22,6 +22,9 @@ public class EquipoDatos {
     private static final String SQL_DELETE =
             "DELETE FROM equipos WHERE id_equipo = ?";
 
+    private static final String SQL_SOFT_DELETE =
+            "UPDATE equipos SET activo = 0 WHERE id_equipo = ?";
+
     private static final String SQL_SELECT_ALL_ACTIVOS =
             "SELECT id_equipo, nombre, ciudad, estadio, anio_fundacion " +
                     "FROM equipos WHERE activo = 1 ORDER BY nombre ASC";
@@ -184,6 +187,27 @@ public class EquipoDatos {
 
         } catch (SQLException e) {
             throw new RuntimeException("Error listando equipos: " + e.getMessage(), e);
+        }
+    }
+
+    /** Actualiza un equipo existente. Retorna true si se actualizo al menos una fila. */
+    public boolean actualizar(EquipoDTO equipo) {
+        try (Connection con = ConnectionFactory.getConnection()) {
+            actualizar(con, equipo);
+            return true;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error actualizando equipo: " + e.getMessage(), e);
+        }
+    }
+
+    /** Borrado logico (activo=0). Retorna true si se desactivo. */
+    public boolean desactivar(int id) {
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(SQL_SOFT_DELETE)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error desactivando equipo: " + e.getMessage(), e);
         }
     }
 

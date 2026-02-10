@@ -18,15 +18,16 @@ import javafx.scene.layout.BorderPane;
 
 import javafx.stage.Stage;
 
-import org.example.premierleague.datos.EquipoDatos;
-import org.example.premierleague.datos.TemporadaDatos;
+import org.example.premierleague.client.ClientConfig;
+import org.example.premierleague.client.TemporadaServiceClient;
 import org.example.premierleague.dto.EquipoDTO;
 import org.example.premierleague.dto.TemporadaDTO;
 import org.example.premierleague.logica.EquipoLogica;
 import org.example.premierleague.logica.SelectedTemporada;
 
-import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class TablaPosicionesController {
 
@@ -46,22 +47,39 @@ public class TablaPosicionesController {
 
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
     private final EquipoLogica logica = new EquipoLogica();
-    private final TemporadaDatos temporadaDatos = new TemporadaDatos();
+    private static final ExecutorService BG = Executors.newCachedThreadPool();
 
     @FXML
     public void initialize() {
         configurarColumnas();
         cargarComboTemporadas();
-        cargarYActualizarTabla();
     }
 
     private void cargarComboTemporadas() {
-        List<TemporadaDTO> temporadas = temporadaDatos.listarTemporadas();
-        comboTemporadas.getItems().setAll(temporadas);
-        if (!temporadas.isEmpty()) {
-            comboTemporadas.getSelectionModel().selectFirst();
-            SelectedTemporada.setId(comboTemporadas.getValue().getIdTemporada());
-        }
+        BG.execute(() -> {
+            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                List<TemporadaDTO> temporadas = tc.listar();
+                javafx.application.Platform.runLater(() -> {
+                    comboTemporadas.getItems().setAll(temporadas);
+                    if (!temporadas.isEmpty()) {
+                        comboTemporadas.getSelectionModel().selectFirst();
+                        SelectedTemporada.setId(comboTemporadas.getValue().getIdTemporada());
+                    }
+                    cargarYActualizarTabla();
+                });
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> {
+                    mostrarError(e.getMessage());
+                    cargarYActualizarTabla();
+                });
+            }
+        });
+    }
+
+    private void mostrarError(String msg) {
+        javafx.scene.control.Alert a = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR);
+        a.setContentText(msg);
+        a.showAndWait();
     }
 
     @FXML
@@ -115,27 +133,36 @@ public class TablaPosicionesController {
     }
 
     private void cargarYActualizarTabla() {
-        try {
-            List<EquipoDTO> equiposBase = logica.cargarEquipos();
-            if (equiposBase.isEmpty()) {
-                data.clear();
-                tblPosiciones.setItems(data);
-                return;
+        BG.execute(() -> {
+            try {
+                List<EquipoDTO> equiposBase = logica.cargarEquipos();
+                int idTemporada = SelectedTemporada.getId();
+                if (idTemporada <= 0 && !comboTemporadas.getItems().isEmpty()) {
+                    TemporadaDTO first = comboTemporadas.getItems().get(0);
+                    if (first != null) {
+                        idTemporada = first.getIdTemporada();
+                        SelectedTemporada.setId(idTemporada);
+                    }
+                }
+                List<EquipoDTO> equiposConStats;
+                if (equiposBase.isEmpty()) {
+                    equiposConStats = List.of();
+                } else {
+                    try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                        equiposConStats = tc.obtenerTablaPosiciones(idTemporada, equiposBase);
+                    }
+                }
+                javafx.application.Platform.runLater(() -> {
+                    data.setAll(equiposConStats);
+                    tblPosiciones.setItems(data);
+                });
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> {
+                    data.clear();
+                    tblPosiciones.setItems(data);
+                });
             }
-
-            int idTemporada = SelectedTemporada.getId();
-            if (idTemporada <= 0 && !comboTemporadas.getItems().isEmpty()) {
-                TemporadaDTO first = comboTemporadas.getItems().get(0);
-                idTemporada = first.getIdTemporada();
-                SelectedTemporada.setId(idTemporada);
-            }
-
-            List<EquipoDTO> equiposConStats = temporadaDatos.obtenerTablaPosiciones(idTemporada, equiposBase);
-            data.setAll(equiposConStats);
-            tblPosiciones.setItems(data);
-        } catch (Exception e) {
-            data.clear();
-        }
+        });
     }
 
     @FXML private void irAEquipos() {

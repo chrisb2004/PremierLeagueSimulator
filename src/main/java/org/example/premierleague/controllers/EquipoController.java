@@ -15,9 +15,14 @@ import javafx.scene.layout.VBox;
 
 import javafx.stage.Stage;
 
+import org.example.premierleague.client.ClientConfig;
+import org.example.premierleague.client.TemporadaServiceClient;
 import org.example.premierleague.dto.EquipoDTO;
-import org.example.premierleague.datos.EquipoDatos;
 import org.example.premierleague.logica.EquipoLogica;
+import org.example.premierleague.logica.SelectedTemporada;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class EquipoController {
 
@@ -42,6 +47,7 @@ public class EquipoController {
     private final ObservableList<EquipoDTO> data = FXCollections.observableArrayList();
     private final EquipoLogica logica = new EquipoLogica();
     private FilteredList<EquipoDTO> filtrados;
+    private static final ExecutorService BG = Executors.newCachedThreadPool();
 
     private enum Mode { NUEVO, EDICION }
     private Mode mode = Mode.NUEVO;
@@ -66,12 +72,17 @@ public class EquipoController {
     }
 
     private void cargarEquipos() {
-        try {
-            data.setAll(logica.cargarEquipos()); // Se cargan los equipos desde el archivo XML
-            actualizarContador();
-        } catch (Exception e) {
-            mostrarErrorUsuario("Error al cargar equipos", e);
-        }
+        BG.execute(() -> {
+            try {
+                var lista = logica.cargarEquipos();
+                javafx.application.Platform.runLater(() -> {
+                    data.setAll(lista);
+                    actualizarContador();
+                });
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> mostrarErrorUsuario("Error al cargar equipos", e));
+            }
+        });
     }
 
     private void construirDatosFormulario(EquipoDTO equipo) {
@@ -124,149 +135,117 @@ public class EquipoController {
     }
 
     @FXML private void guardar() {
-        if (mode != Mode.NUEVO) {
-            return;
-        }
-
+        if (mode != Mode.NUEVO) return;
         String error = validarFormulario();
         if (error != null) {
-            mostrarErrorValidacion("Error de validación", error);
+            mostrarErrorValidacion("Error de validacion", error);
             return;
         }
-
         String nombreIngresado = txtName.getText().trim();
         String estadioIngresado = txtStadium.getText().trim();
-
-        // Verificar ambos duplicados antes de mostrar errores
         boolean nombreDuplicado = logica.existeEquipoConNombre(data, nombreIngresado, null);
         boolean estadioDuplicado = logica.existeEquipoConEstadio(data, estadioIngresado, null);
-
-        // Si hay errores, construir mensaje combinado y mostrarlo
         if (nombreDuplicado || estadioDuplicado) {
             StringBuilder mensaje = new StringBuilder();
-            
             if (nombreDuplicado && estadioDuplicado) {
-                mensaje.append("Se encontraron los siguientes errores:\n\n");
-                mensaje.append("• Ya existe un equipo con el nombre: \"").append(nombreIngresado).append("\"\n");
-                mensaje.append("• Ya existe un equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
-                mensaje.append("Por favor, corrija ambos campos.");
-                mostrarErrorDuplicado("Errores de duplicados", mensaje.toString());
-                txtName.requestFocus(); // Enfocar el primer campo con error
+                mensaje.append("Ya existe un equipo con el nombre y con el estadio indicados.");
             } else if (nombreDuplicado) {
-                mensaje.append("Ya existe un equipo con el nombre: \"").append(nombreIngresado).append("\"\n\n");
-                mensaje.append("Por favor, corrija el nombre del equipo.");
-                mostrarErrorDuplicado("Nombre duplicado", mensaje.toString());
-                txtName.requestFocus();
+                mensaje.append("Ya existe un equipo con el nombre: \"").append(nombreIngresado).append("\"");
             } else {
-                mensaje.append("Ya existe un equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
-                mensaje.append("Por favor, corrija el nombre del estadio.");
-                mostrarErrorDuplicado("Estadio duplicado", mensaje.toString());
-                txtStadium.requestFocus();
+                mensaje.append("Ya existe un equipo con el estadio: \"").append(estadioIngresado).append("\"");
             }
+            mostrarErrorDuplicado("Duplicado", mensaje.toString());
             return;
         }
-
         if (data.size() >= 20) {
-            mostrarErrorValidacion("Límite alcanzado", "El máximo de equipos es 20. No se pueden agregar más.");
+            mostrarErrorValidacion("Limite alcanzado", "El maximo de equipos es 20.");
             return;
         }
-
-        if (logica.hayPartidosJugadosEnTemporadaActual()) {
-            mostrarErrorValidacion("No permitido", "No se pueden agregar equipos porque ya hay partidos jugados en la temporada actual.");
+        int idTemporada = obtenerIdTemporadaActual();
+        if (idTemporada <= 0) {
+            mostrarErrorValidacion("Error", "No hay temporada seleccionada. Vaya a Tabla de Posiciones primero.");
             return;
         }
+        BG.execute(() -> {
+            try {
+                if (logica.hayPartidosJugadosEnTemporadaActual()) {
+                    javafx.application.Platform.runLater(() ->
+                        mostrarErrorValidacion("No permitido", "No se pueden agregar equipos porque ya hay partidos jugados en la temporada actual."));
+                    return;
+                }
+                EquipoDTO nuevoEquipo = new EquipoDTO();
+                nuevoEquipo.setNombre(nombreIngresado);
+                nuevoEquipo.setCiudad(txtCity.getText().trim());
+                nuevoEquipo.setEstadio(estadioIngresado);
+                nuevoEquipo.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
+                int id = logica.crearEquipo(nuevoEquipo, idTemporada);
+                javafx.application.Platform.runLater(() -> {
+                    nuevoEquipo.setIdEquipo(id);
+                    data.add(nuevoEquipo);
+                    actualizarContador();
+                    tblTeams.getSelectionModel().select(nuevoEquipo);
+                    setMode(Mode.EDICION);
+                    construirDatosFormulario(nuevoEquipo);
+                });
+            } catch (Exception e) {
+                javafx.application.Platform.runLater(() -> mostrarErrorUsuario("Error al guardar", e));
+            }
+        });
+    }
 
-        EquipoDTO nuevoEquipo = new EquipoDTO();
-        nuevoEquipo.setIdEquipo(logica.generarIdAleatorio3Digitos(data));
-        nuevoEquipo.setNombre(nombreIngresado);
-        nuevoEquipo.setCiudad(txtCity.getText().trim());
-        nuevoEquipo.setEstadio(estadioIngresado);
-        nuevoEquipo.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
-
-        data.add(nuevoEquipo);
-
-        // Se guarda el estado actual en XML
-        try {
-            logica.guardarEquipos(data);
-        } catch (Exception e) {
-            mostrarErrorUsuario("Error al guardar en XML", e);
-        }
-
-        actualizarContador();
-        tblTeams.getSelectionModel().select(nuevoEquipo);
-        setMode(Mode.EDICION);
-        construirDatosFormulario(nuevoEquipo);
+    private int obtenerIdTemporadaActual() {
+        int id = SelectedTemporada.getId();
+        if (id > 0) return id;
+        try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+            var t = tc.listar();
+            if (!t.isEmpty()) {
+                id = t.get(0).getIdTemporada();
+                SelectedTemporada.setId(id);
+                return id;
+            }
+        } catch (Exception ignored) {}
+        return 0;
     }
 
     @FXML private void actualizar() {
-        try {
-            if (mode != Mode.EDICION) return;
-
-            EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
-            if (seleccionado == null) {
-                mostrarErrorValidacion("Error", "Debe seleccionar un equipo para actualizar");
-                return;
-            }
-
-            String error = validarFormulario();
-            if (error != null) {
-                mostrarErrorValidacion("Error de validación", error);
-                return;
-            }
-
-            String nombreIngresado = txtName.getText().trim();
-            String estadioIngresado = txtStadium.getText().trim();
-
-            // Verificar ambos duplicados antes de mostrar errores, excluyendo el equipo actual
-            boolean nombreDuplicado = logica.existeEquipoConNombre(data, nombreIngresado, seleccionado);
-            boolean estadioDuplicado = logica.existeEquipoConEstadio(data, estadioIngresado, seleccionado);
-
-            // Si hay errores, construir mensaje combinado y mostrarlo
-            if (nombreDuplicado || estadioDuplicado) {
-                StringBuilder mensaje = new StringBuilder();
-                
-                if (nombreDuplicado && estadioDuplicado) {
-                    mensaje.append("Se encontraron los siguientes errores:\n\n");
-                    mensaje.append("• Ya existe otro equipo con el nombre: \"").append(nombreIngresado).append("\"\n");
-                    mensaje.append("• Ya existe otro equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
-                    mensaje.append("Por favor, corrija ambos campos.");
-                    mostrarErrorDuplicado("Errores de duplicados", mensaje.toString());
-                    txtName.requestFocus(); // Enfocar el primer campo con error
-                } else if (nombreDuplicado) {
-                    mensaje.append("Ya existe otro equipo con el nombre: \"").append(nombreIngresado).append("\"\n\n");
-                    mensaje.append("Por favor, corrija el nombre del equipo.");
-                    mostrarErrorDuplicado("Nombre duplicado", mensaje.toString());
-                    txtName.requestFocus();
-                } else {
-                    mensaje.append("Ya existe otro equipo con el estadio: \"").append(estadioIngresado).append("\"\n\n");
-                    mensaje.append("Por favor, corrija el nombre del estadio.");
-                    mostrarErrorDuplicado("Estadio duplicado", mensaje.toString());
-                    txtStadium.requestFocus();
-                }
-                return;
-            }
-
-            seleccionado.setNombre(nombreIngresado);
-            seleccionado.setCiudad(txtCity.getText().trim());
-            seleccionado.setEstadio(estadioIngresado);
-            seleccionado.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
-
-            tblTeams.refresh();
-
+        if (mode != Mode.EDICION) return;
+        EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarErrorValidacion("Error", "Debe seleccionar un equipo para actualizar");
+            return;
+        }
+        String error = validarFormulario();
+        if (error != null) {
+            mostrarErrorValidacion("Error de validacion", error);
+            return;
+        }
+        String nombreIngresado = txtName.getText().trim();
+        String estadioIngresado = txtStadium.getText().trim();
+        boolean nombreDuplicado = logica.existeEquipoConNombre(data, nombreIngresado, seleccionado);
+        boolean estadioDuplicado = logica.existeEquipoConEstadio(data, estadioIngresado, seleccionado);
+        if (nombreDuplicado || estadioDuplicado) {
+            String m = nombreDuplicado && estadioDuplicado ? "Nombre y estadio duplicados" : (nombreDuplicado ? "Nombre duplicado" : "Estadio duplicado");
+            mostrarErrorDuplicado("Duplicado", m);
+            return;
+        }
+        seleccionado.setNombre(nombreIngresado);
+        seleccionado.setCiudad(txtCity.getText().trim());
+        seleccionado.setEstadio(estadioIngresado);
+        seleccionado.setAnioFundacion(Integer.parseInt(txtFoundedYear.getText().trim()));
+        BG.execute(() -> {
             try {
-                logica.guardarEquipos(data);
+                logica.actualizarEquipo(seleccionado);
+                javafx.application.Platform.runLater(() -> {
+                    tblTeams.refresh();
+                    setMode(Mode.NUEVO);
+                    tblTeams.getSelectionModel().clearSelection();
+                    limpiarFormulario();
+                    actualizarContador();
+                });
             } catch (Exception e) {
-                mostrarErrorUsuario("Error al guardar actualización en XML", e);
+                javafx.application.Platform.runLater(() -> mostrarErrorUsuario("Error al actualizar", e));
             }
-
-            setMode(Mode.NUEVO);
-            tblTeams.getSelectionModel().clearSelection();
-            limpiarFormulario();
-            actualizarContador();
-        }
-        catch (Exception e) {
-            mostrarErrorUsuario("Error al actualizar", e);
-        }
+        });
     }
 
     private void manejarSeleccionTabla() {
@@ -285,32 +264,32 @@ public class EquipoController {
     }
 
     @FXML private void eliminar() {
-        try {
-            EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
-            if (seleccionado == null) return;
-
-            if (logica.equipoTienePartidosJugadosEnTemporadaActual(seleccionado.getIdEquipo())) {
-                mostrarErrorValidacion("No permitido", "No se puede eliminar el equipo porque ya ha jugado partidos en la temporada actual. Solo se pueden eliminar equipos cuando no han jugado en la temporada actual.");
-                return;
-            }
-
-            data.remove(seleccionado);
-
+        EquipoDTO seleccionado = tblTeams.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) return;
+        int idTemporada = obtenerIdTemporadaActual();
+        if (idTemporada <= 0) {
+            mostrarErrorValidacion("Error", "No hay temporada seleccionada.");
+            return;
+        }
+        BG.execute(() -> {
             try {
-                logica.guardarEquipos(data);
+                if (logica.equipoTienePartidosJugadosEnTemporadaActual(seleccionado.getIdEquipo())) {
+                    javafx.application.Platform.runLater(() ->
+                        mostrarErrorValidacion("No permitido", "No se puede eliminar el equipo porque ya ha jugado partidos en la temporada actual."));
+                    return;
+                }
+                logica.eliminarEquipo(seleccionado.getIdEquipo(), idTemporada);
+                javafx.application.Platform.runLater(() -> {
+                    data.remove(seleccionado);
+                    tblTeams.getSelectionModel().clearSelection();
+                    limpiarFormulario();
+                    setMode(Mode.NUEVO);
+                    actualizarContador();
+                });
             } catch (Exception e) {
-                mostrarErrorUsuario("Error al eliminar", e);
-                return;
+                javafx.application.Platform.runLater(() -> mostrarErrorUsuario("Error al eliminar", e));
             }
-
-            tblTeams.getSelectionModel().clearSelection();
-            limpiarFormulario();
-            setMode(Mode.NUEVO);
-            actualizarContador();
-        }
-        catch (Exception e) {
-            mostrarErrorUsuario("Error al eliminar", e);
-        }
+        });
     }
 
     private void actualizarContador() {

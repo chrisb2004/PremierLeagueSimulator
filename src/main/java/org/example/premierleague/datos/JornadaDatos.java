@@ -43,11 +43,34 @@ public class JornadaDatos {
     }
 
 
-     // Persiste el calendario en la BD si aún no existe (inserta partidos) y luego actualiza resultados.
+    /** Persiste resultados. idTemporada explícito para uso desde servidor. */
+    public void guardarJornadas(int idTemporada, List<List<PartidoDTO>> todasLasJornadas) throws Exception {
+        if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
+        try (Connection con = ConnectionFactory.getConnection()) {
+            Map<Integer, Integer> numeroToIdJornada = cargarMapaJornadas(con, idTemporada);
+            asegurarJornadasExisten(con, idTemporada, numeroToIdJornada, todasLasJornadas.size());
+            for (int i = 0; i < todasLasJornadas.size(); i++) {
+                int numero = i + 1;
+                Integer idJornada = numeroToIdJornada.get(numero);
+                if (idJornada == null) continue;
+                for (PartidoDTO p : todasLasJornadas.get(i)) {
+                    if (p.getEquipoCasa() == null || p.getEquipoVisita() == null) continue;
+                    int idCasa = p.getEquipoCasa().getIdEquipo();
+                    int idVisita = p.getEquipoVisita().getIdEquipo();
+                    Integer golesCasa = p.getGolesCasa() >= 0 ? p.getGolesCasa() : null;
+                    Integer golesVisita = p.getGolesVisita() >= 0 ? p.getGolesVisita() : null;
+                    String estado = (golesCasa != null && golesVisita != null) ? "JUGADO" : "PENDIENTE";
+                    actualizarOInsertarPartido(con, idJornada, idCasa, idVisita, golesCasa, golesVisita, estado);
+                }
+            }
+        } catch (SQLException e) {
+            throw new Exception("Error guardando jornadas en BD: " + e.getMessage(), e);
+        }
+    }
 
+    // Persiste el calendario en la BD si aún no existe (inserta partidos) y luego actualiza resultados.
     public void guardarJornadas(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
-
         try (Connection con = ConnectionFactory.getConnection()) {
             int idTemporada = getIdTemporadaParaUso(con);
             if (idTemporada <= 0) {
@@ -84,12 +107,8 @@ public class JornadaDatos {
     public void cargarResultadosJornadas(List<List<PartidoDTO>> todasLasJornadas,
                                         List<EquipoDTO> equipos) throws Exception {
         if (todasLasJornadas == null || equipos == null) return;
-
         Map<Integer, EquipoDTO> equiposPorId = new HashMap<>();
-        for (EquipoDTO e : equipos) {
-            equiposPorId.put(e.getIdEquipo(), e);
-        }
-
+        for (EquipoDTO e : equipos) equiposPorId.put(e.getIdEquipo(), e);
         try (Connection con = ConnectionFactory.getConnection()) {
             int idTemporada = getIdTemporadaParaUso(con);
             if (idTemporada <= 0) return;
@@ -159,13 +178,34 @@ public class JornadaDatos {
         }
     }
 
+    /** Asegura calendario con idTemporada explícito (uso servidor). */
+    public void asegurarCalendarioPersistido(int idTemporada, List<List<PartidoDTO>> todasLasJornadas) throws Exception {
+        if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
+        try (Connection con = ConnectionFactory.getConnection()) {
+            Map<Integer, Integer> numeroToIdJornada = cargarMapaJornadas(con, idTemporada);
+            asegurarJornadasExisten(con, idTemporada, numeroToIdJornada, todasLasJornadas.size());
+            for (int i = 0; i < todasLasJornadas.size(); i++) {
+                int numero = i + 1;
+                Integer idJornada = numeroToIdJornada.get(numero);
+                if (idJornada == null) continue;
+                for (PartidoDTO p : todasLasJornadas.get(i)) {
+                    if (p.getEquipoCasa() == null || p.getEquipoVisita() == null) continue;
+                    insertarPartidoSiNoExiste(con, idJornada,
+                            p.getEquipoCasa().getIdEquipo(),
+                            p.getEquipoVisita().getIdEquipo());
+                }
+            }
+        } catch (SQLException e) {
+            throw new Exception("Error asegurando calendario en BD: " + e.getMessage(), e);
+        }
+    }
+
     /**
      * Asegura que existan las filas de partidos en la BD para el calendario generado en memoria.
      * Llamar después de JornadaLogica.generarJornadas() para que los partidos queden registrados.
      */
     public void asegurarCalendarioPersistido(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
-
         try (Connection con = ConnectionFactory.getConnection()) {
             int idTemporada = getIdTemporadaParaUso(con);
             if (idTemporada <= 0) return;

@@ -1,7 +1,10 @@
 package org.example.premierleague.logica;
 
-import org.example.premierleague.dto.PartidoDTO;
+import org.example.premierleague.client.ClientConfig;
+import org.example.premierleague.client.JornadaServiceClient;
 import org.example.premierleague.datos.JornadaDatos;
+import org.example.premierleague.dto.EquipoDTO;
+import org.example.premierleague.dto.PartidoDTO;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,33 +15,36 @@ public class JornadaSimulacionLogica {
 
     private static JornadaSimulacionLogica instancia;
     private final EstadisticasManager estadisticasManager;
-    private final JornadaDatos jornadaDatos;
     private final Set<Integer> jornadasSimuladas = new HashSet<>();
+    private static boolean useSocket = true;
 
-    private JornadaSimulacionLogica(EstadisticasManager estadisticasManager, JornadaDatos jornadaDatos) {
+    private JornadaSimulacionLogica(EstadisticasManager estadisticasManager) {
         this.estadisticasManager = estadisticasManager;
-        this.jornadaDatos = jornadaDatos;
     }
+
+    public static void setUseSocket(boolean use) { useSocket = use; }
 
     public static JornadaSimulacionLogica getInstancia() {
         if (instancia == null) {
-            EstadisticasManager estadisticasManager = EstadisticasManager.getInstancia();
-            JornadaDatos jornadaDatos = new JornadaDatos(); // MySQL
-            instancia = new JornadaSimulacionLogica(estadisticasManager, jornadaDatos);
+            instancia = new JornadaSimulacionLogica(EstadisticasManager.getInstancia());
         }
         return instancia;
     }
 
-    private boolean resultadosCargados = false; // Flag para evitar cargar resultados múltiples veces
+    private boolean resultadosCargados = false;
 
     public void cargarResultadosGuardados(List<List<PartidoDTO>> todasLasJornadas,
-                                         List<org.example.premierleague.dto.EquipoDTO> equipos) throws Exception {
-        // Evitar cargar resultados múltiples veces
-        if (resultadosCargados) {
-            return;
+                                         List<EquipoDTO> equipos) throws Exception {
+        if (resultadosCargados) return;
+        int idTemporada = SelectedTemporada.getId();
+        if (idTemporada <= 0) return;
+        if (useSocket) {
+            try (var c = new JornadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                c.cargarResultadosJornadas(todasLasJornadas, equipos, idTemporada);
+            }
+        } else {
+            new JornadaDatos().cargarResultadosJornadas(todasLasJornadas, equipos);
         }
-        
-        jornadaDatos.cargarResultadosJornadas(todasLasJornadas, equipos);
         
         // Marcar jornadas como simuladas si tienen partidos jugados
         for (int i = 0; i < todasLasJornadas.size(); i++) {
@@ -105,7 +111,15 @@ public class JornadaSimulacionLogica {
 
     /** Asegura que el calendario generado en memoria esté persistido en la BD. */
     public void asegurarCalendarioPersistido(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
-        jornadaDatos.asegurarCalendarioPersistido(todasLasJornadas);
+        int idTemporada = SelectedTemporada.getId();
+        if (idTemporada <= 0) return;
+        if (useSocket) {
+            try (var c = new JornadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                c.asegurarCalendarioPersistido(idTemporada, todasLasJornadas);
+            }
+        } else {
+            new JornadaDatos().asegurarCalendarioPersistido(todasLasJornadas);
+        }
     }
 
     public int simularJornadas(List<List<PartidoDTO>> todasLasJornadas, 
@@ -131,9 +145,15 @@ public class JornadaSimulacionLogica {
             jornadasSimuladas.add(numJornada);
             jornadasSimuladasCount++;
         }
-
-        jornadaDatos.guardarJornadas(todasLasJornadas);
-
+        int idTemporada = SelectedTemporada.getId();
+        if (idTemporada <= 0) throw new IllegalStateException("No hay temporada seleccionada");
+        if (useSocket) {
+            try (var c = new JornadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+                c.guardarJornadas(idTemporada, todasLasJornadas);
+            }
+        } else {
+            new JornadaDatos().guardarJornadas(todasLasJornadas);
+        }
         return jornadasSimuladasCount;
     }
 
