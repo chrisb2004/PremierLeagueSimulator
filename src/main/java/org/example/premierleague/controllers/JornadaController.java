@@ -140,6 +140,11 @@ public class JornadaController {
     private void cargarEquiposYGenerarJornadas() {
         BG.execute(() -> {
             try {
+                // Resetear estado de simulación para que jornadaTarget refleje la temporada seleccionada,
+                // no la actual (evita que temporadas pasadas muestren el selector de la temporada en curso)
+                simulacionLogica.prepararParaCargarTemporada();
+                estadisticasManager.resetearEstadisticas();
+
                 equipos = equipoLogica.cargarEquipos();
                 int idTemporada = SelectedTemporada.getId();
                 if (idTemporada <= 0) idTemporada = 1;

@@ -167,6 +167,13 @@ public class JornadaSimulacionLogica {
         resultadosCargados = false;
     }
 
+    /** Prepara el estado para cargar la temporada seleccionada (p. ej. al entrar a la vista de jornadas).
+     *  Resetea el cache para que la próxima carga use los datos de la temporada seleccionada, no la actual. */
+    public void prepararParaCargarTemporada() {
+        jornadasSimuladas.clear();
+        resultadosCargados = false;
+    }
+
     public int obtenerSiguienteJornadaObjetivo(int jornadaFin, int totalJornadas) {
         int siguienteJornadaNoSimulada = jornadaFin + 1;
         while (siguienteJornadaNoSimulada <= totalJornadas && 
