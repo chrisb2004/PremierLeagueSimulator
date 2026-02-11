@@ -25,6 +25,12 @@ public class EquipoDatos {
     private static final String SQL_SOFT_DELETE =
             "UPDATE equipos SET activo = 0 WHERE id_equipo = ?";
 
+    private static final String SQL_REACTIVAR =
+            "UPDATE equipos SET activo = 1, ciudad = ?, estadio = ?, anio_fundacion = ? WHERE nombre = ? AND activo = 0";
+
+    private static final String SQL_ID_POR_NOMBRE =
+            "SELECT id_equipo FROM equipos WHERE nombre = ? LIMIT 1";
+
     private static final String SQL_SELECT_ALL_ACTIVOS =
             "SELECT id_equipo, nombre, ciudad, estadio, anio_fundacion " +
                     "FROM equipos WHERE activo = 1 ORDER BY nombre ASC";
@@ -149,7 +155,7 @@ public class EquipoDatos {
         }
     }
 
-    // CREATE (insert sin id; el id lo genera la BD)
+    // CREATE (insert sin id; el id lo genera la BD). Si existe inactivo con mismo nombre, lo reactiva.
     public int insertar(EquipoDTO equipo) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
@@ -169,6 +175,26 @@ public class EquipoDatos {
             return -1;
 
         } catch (SQLException e) {
+            if (e.getErrorCode() == 1062) {
+                try (Connection con = ConnectionFactory.getConnection();
+                     PreparedStatement ps = con.prepareStatement(SQL_REACTIVAR)) {
+                    ps.setString(1, equipo.getCiudad());
+                    ps.setString(2, equipo.getEstadio());
+                    ps.setInt(3, equipo.getAnioFundacion());
+                    ps.setString(4, equipo.getNombre());
+                    int updated = ps.executeUpdate();
+                    if (updated > 0) {
+                        try (PreparedStatement psId = con.prepareStatement(SQL_ID_POR_NOMBRE)) {
+                            psId.setString(1, equipo.getNombre());
+                            try (ResultSet rs = psId.executeQuery()) {
+                                if (rs.next()) return rs.getInt("id_equipo");
+                            }
+                        }
+                    }
+                } catch (SQLException ex) {
+                    throw new RuntimeException("Error insertando equipo: " + e.getMessage(), e);
+                }
+            }
             throw new RuntimeException("Error insertando equipo: " + e.getMessage(), e);
         }
     }

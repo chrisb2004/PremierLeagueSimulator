@@ -132,7 +132,10 @@ public class TemporadaDatos {
         return null;
     }
 
-    /** Crea una nueva temporada y devuelve su id. */
+    private static final String SQL_ID_POR_NOMBRE =
+            "SELECT id_temporada FROM temporadas WHERE nombre = ? LIMIT 1";
+
+    /** Crea una nueva temporada y devuelve su id. Si ya existe con ese nombre, devuelve el id existente. */
     public int crearNuevaTemporada(String nombre, int anioInicio, int anioFin) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_INSERT_TEMPORADA, Statement.RETURN_GENERATED_KEYS)) {
@@ -144,15 +147,30 @@ public class TemporadaDatos {
                 if (rs.next()) return rs.getInt(1);
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error creando temporada: " + e.getMessage(), e);
+            if (e.getErrorCode() == 1062) {
+                try (Connection con = ConnectionFactory.getConnection();
+                     PreparedStatement ps = con.prepareStatement(SQL_ID_POR_NOMBRE)) {
+                    ps.setString(1, nombre);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) return rs.getInt("id_temporada");
+                    }
+                } catch (SQLException ex) {
+                    throw new RuntimeException("Error creando temporada: " + e.getMessage(), e);
+                }
+            } else {
+                throw new RuntimeException("Error creando temporada: " + e.getMessage(), e);
+            }
         }
         return 0;
     }
 
-    /** Crea las 38 jornadas para una temporada. */
+    private static final String SQL_INSERT_JORNADA_IGNORE =
+            "INSERT IGNORE INTO jornadas (id_temporada, numero) VALUES (?, ?)";
+
+    /** Crea las 38 jornadas para una temporada. No falla si ya existen. */
     public void crearJornadasParaTemporada(int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERT_JORNADA)) {
+             PreparedStatement ps = con.prepareStatement(SQL_INSERT_JORNADA_IGNORE)) {
             for (int n = 1; n <= 38; n++) {
                 ps.setInt(1, idTemporada);
                 ps.setInt(2, n);
