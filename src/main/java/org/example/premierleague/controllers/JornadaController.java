@@ -272,6 +272,8 @@ public class JornadaController {
             int siguienteNoSimulada = simulacionLogica.encontrarPrimeraJornadaNoSimulada(todasLasJornadas.size());
 
             if (siguienteNoSimulada < 1) {
+                jornadaTarget = 1;
+                actualizarLabelSimulacion();
                 mostrarCampeonYIniciarNuevaTemporada();
             } else {
                 mostrarInfo("Simulación completada",
