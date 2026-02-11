@@ -146,11 +146,6 @@ public class JornadaSimulacionLogica {
             jornadasSimuladasCount++;
         }
         int idTemporada = SelectedTemporada.getId();
-        // #region agent log
-        try (java.io.FileWriter fw = new java.io.FileWriter("/Users/chrisb04/Documents/Progra #3/PremierLeagueFinal/.cursor/debug.log", true)) {
-            fw.write("{\"hypothesisId\":\"H2\",\"location\":\"JornadaSimulacionLogica:simularJornadas\",\"message\":\"idTemporada antes guardar\",\"data\":{\"idTemporada\":" + idTemporada + "}}\n");
-        } catch (Exception _) {}
-        // #endregion
         if (idTemporada <= 0) throw new IllegalStateException("No hay temporada seleccionada");
         if (useSocket) {
             try (var c = new JornadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {

@@ -191,11 +191,6 @@ public class TablaPosicionesController {
     }
 
     public void actualizarTabla() {
-        // #region agent log
-        try (java.io.FileWriter fw = new java.io.FileWriter("/Users/chrisb04/Documents/Progra #3/PremierLeagueFinal/.cursor/debug.log", true)) {
-            fw.write("{\"hypothesisId\":\"H5\",\"location\":\"TablaPosicionesController:actualizarTabla\",\"message\":\"actualizarTabla called\"}\n");
-        } catch (Exception _) {}
-        // #endregion
         cargarYActualizarTabla();
     }
 }
