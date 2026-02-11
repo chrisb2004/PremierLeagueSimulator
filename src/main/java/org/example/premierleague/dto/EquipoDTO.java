@@ -12,8 +12,7 @@ public class EquipoDTO {
     private final StringProperty ciudad = new SimpleStringProperty(this, "ciudad", "");
     private final StringProperty estadio = new SimpleStringProperty(this, "estadio", "");
     private final IntegerProperty anioFundacion = new SimpleIntegerProperty(this, "anioFundacion", 0);
-    
-    // Estadísticas
+
     private final IntegerProperty partidosJugados = new SimpleIntegerProperty(this, "partidosJugados", 0);
     private final IntegerProperty partidosGanados = new SimpleIntegerProperty(this, "partidosGanados", 0);
     private final IntegerProperty partidosEmpatados = new SimpleIntegerProperty(this, "partidosEmpatados", 0);
@@ -38,10 +37,6 @@ public class EquipoDTO {
         setAnioFundacion(anioFundacion);
     }
 
-    /* ==========================
-       ID EQUIPO
-       ========================== */
-
     public int getIdEquipo() {
         return idEquipo.get();
     }
@@ -53,10 +48,6 @@ public class EquipoDTO {
     public IntegerProperty idEquipoProperty() {
         return idEquipo;
     }
-
-    /* ==========================
-       NOMBRE
-       ========================== */
 
     public String getNombre() {
         return nombre.get();
@@ -70,10 +61,6 @@ public class EquipoDTO {
         return nombre;
     }
 
-    /* ==========================
-       CIUDAD
-       ========================== */
-
     public String getCiudad() {
         return ciudad.get();
     }
@@ -85,10 +72,6 @@ public class EquipoDTO {
     public StringProperty ciudadProperty() {
         return ciudad;
     }
-
-    /* ==========================
-       ESTADIO
-       ========================== */
 
     public String getEstadio() {
         return estadio.get();
@@ -102,10 +85,6 @@ public class EquipoDTO {
         return estadio;
     }
 
-    /* ==========================
-       AÑO DE FUNDACIÓN
-       ========================== */
-
     public int getAnioFundacion() {
         return anioFundacion.get();
     }
@@ -117,10 +96,6 @@ public class EquipoDTO {
     public IntegerProperty anioFundacionProperty() {
         return anioFundacion;
     }
-
-    /* ==========================
-       ESTADÍSTICAS
-       ========================== */
 
     public int getPartidosJugados() {
         return partidosJugados.get();

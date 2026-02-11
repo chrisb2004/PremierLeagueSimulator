@@ -10,10 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Capa de acceso a datos para jornadas y partidos usando MySQL.
- * Integra temporada activa, jornadas y partidos con resultados.
- */
 public class JornadaDatos {
 
     private static final String SQL_TEMPORADA_ACTIVA =
@@ -37,13 +33,9 @@ public class JornadaDatos {
     public JornadaDatos() {
     }
 
-    // Constructor con ruta mantenido por compatibilidad; se ignora y se usa MySQL.
     public JornadaDatos(String rutaRelativa) {
-        // Usa MySQL. la ruta no se utiliza
     }
 
-
-    /** Persiste resultados. idTemporada explícito para uso desde servidor. */
     public void guardarJornadas(int idTemporada, List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -68,7 +60,6 @@ public class JornadaDatos {
         }
     }
 
-    // Persiste el calendario en la BD si aún no existe (inserta partidos) y luego actualiza resultados.
     public void guardarJornadas(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -101,9 +92,6 @@ public class JornadaDatos {
         }
     }
 
-    /**
-     * Carga desde la BD los resultados (goles) y los rellena en la estructura en memoria.
-     */
     public void cargarResultadosJornadas(List<List<PartidoDTO>> todasLasJornadas,
                                         List<EquipoDTO> equipos) throws Exception {
         if (todasLasJornadas == null || equipos == null) return;
@@ -141,10 +129,6 @@ public class JornadaDatos {
         }
     }
 
-    /**
-     * Carga desde la BD el calendario completo (38 jornadas con partidos y resultados) para una temporada.
-     * Devuelve null si no hay jornadas/partidos para esa temporada (habrá que generar y persistir).
-     */
     public List<List<PartidoDTO>> cargarCalendarioParaTemporada(int idTemporada, List<EquipoDTO> equipos) throws Exception {
         if (equipos == null || equipos.isEmpty()) return null;
         Map<Integer, EquipoDTO> porId = new HashMap<>();
@@ -178,7 +162,6 @@ public class JornadaDatos {
         }
     }
 
-    /** Asegura calendario con idTemporada explícito (uso servidor). */
     public void asegurarCalendarioPersistido(int idTemporada, List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -200,10 +183,6 @@ public class JornadaDatos {
         }
     }
 
-    /**
-     * Asegura que existan las filas de partidos en la BD para el calendario generado en memoria.
-     * Llamar después de JornadaLogica.generarJornadas() para que los partidos queden registrados.
-     */
     public void asegurarCalendarioPersistido(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         if (todasLasJornadas == null || todasLasJornadas.isEmpty()) return;
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -230,7 +209,6 @@ public class JornadaDatos {
         }
     }
 
-    /** Usa la temporada seleccionada en la UI si hay una; si no, la temporada activa en BD. */
     private int getIdTemporadaParaUso(Connection con) throws SQLException {
         int selected = SelectedTemporada.getId();
         if (selected > 0) return selected;

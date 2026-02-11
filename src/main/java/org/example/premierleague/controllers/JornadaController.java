@@ -100,7 +100,6 @@ public class JornadaController {
             );
         });
 
-        // Configurar columnas de goles
         colGolesCasa.setCellValueFactory(cellData -> {
             int goles = cellData.getValue().getGolesCasa();
             return new javafx.beans.property.SimpleIntegerProperty(goles).asObject();
@@ -111,7 +110,6 @@ public class JornadaController {
             return new javafx.beans.property.SimpleIntegerProperty(goles).asObject();
         });
 
-        // Formatear celdas de goles para mostrar "-" si no se ha jugado
         colGolesCasa.setCellFactory(column -> new TableCell<PartidoDTO, Integer>() {
             @Override
             protected void updateItem(Integer item, boolean empty) {
@@ -140,8 +138,6 @@ public class JornadaController {
     private void cargarEquiposYGenerarJornadas() {
         BG.execute(() -> {
             try {
-                // Resetear estado de simulación para que jornadaTarget refleje la temporada seleccionada,
-                // no la actual (evita que temporadas pasadas muestren el selector de la temporada en curso)
                 simulacionLogica.prepararParaCargarTemporada();
                 estadisticasManager.resetearEstadisticas();
 
@@ -196,10 +192,8 @@ public class JornadaController {
         jornadaActual = numeroJornada;
         lblJornadaCounter.setText("Jornada " + jornadaActual);
 
-        // Obtener los partidos de la jornada actual
         List<PartidoDTO> partidosJornada = todasLasJornadas.get(jornadaActual - 1);
-        
-        // Actualizar tabla
+
         ObservableList<PartidoDTO> datos = FXCollections.observableArrayList(partidosJornada);
         tblJornada.setItems(datos);
 
@@ -288,8 +282,6 @@ public class JornadaController {
     }
 
     private void notificarActualizacionTablaPosiciones() {
-        // Este método puede ser llamado cuando se actualice la tabla de posiciones
-        // Por ahora, la tabla se actualizará cuando el usuario navegue a ella
     }
 
     @FXML private void irATablaPosiciones() {
@@ -297,7 +289,7 @@ public class JornadaController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/premierleague/tablaPosiciones-view.fxml"));
             Scene scene = new Scene(loader.load());
             TablaPosicionesController controller = loader.getController();
-            controller.actualizarTabla(); // Refrescar la tabla con las estadísticas actualizadas
+            controller.actualizarTabla();
             Stage stage = (Stage) rootPane.getScene().getWindow();
             stage.setTitle("Tabla de Posiciones - Premier League");
             stage.setScene(scene);

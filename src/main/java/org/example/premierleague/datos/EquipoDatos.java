@@ -51,14 +51,10 @@ public class EquipoDatos {
     private static final String SQL_DELETE_PARTIDOS_DE_EQUIPO =
             "DELETE FROM partidos WHERE id_equipo_casa = ? OR id_equipo_visita = ?";
 
-    /** Carga todos los equipos activos (para EquipoLogica.cargarEquipos). */
     public List<EquipoDTO> cargar() {
         return listarActivos();
     }
 
-    /**
-     * Sincroniza la lista con la BD: inserta nuevos, actualiza existentes y elimina los que ya no están en la lista.
-     */
     public void guardar(List<EquipoDTO> equipos) {
         if (equipos == null) return;
         try (Connection con = ConnectionFactory.getConnection()) {
@@ -119,7 +115,6 @@ public class EquipoDatos {
         }
     }
 
-    /** Verifica si hay partidos jugados en la temporada indicada. */
     public boolean hayPartidosJugadosEnTemporada(int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_HAY_PARTIDOS_JUGADOS_EN_TEMPORADA)) {
@@ -132,7 +127,6 @@ public class EquipoDatos {
         }
     }
 
-    /** Verifica si un equipo ha jugado algún partido en la temporada indicada. */
     public boolean equipoTienePartidosJugadosEnTemporada(int idEquipo, int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_EQUIPO_TIENE_PARTIDOS_JUGADOS_EN_TEMPORADA)) {
@@ -155,7 +149,6 @@ public class EquipoDatos {
         }
     }
 
-    // CREATE (insert sin id; el id lo genera la BD). Si existe inactivo con mismo nombre, lo reactiva.
     public int insertar(EquipoDTO equipo) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
@@ -199,7 +192,6 @@ public class EquipoDatos {
         }
     }
 
-    // READ - listar activos
     public List<EquipoDTO> listarActivos() {
         List<EquipoDTO> lista = new ArrayList<>();
         try (Connection con = ConnectionFactory.getConnection();
@@ -216,7 +208,6 @@ public class EquipoDatos {
         }
     }
 
-    /** Actualiza un equipo existente. Retorna true si se actualizo al menos una fila. */
     public boolean actualizar(EquipoDTO equipo) {
         try (Connection con = ConnectionFactory.getConnection()) {
             actualizar(con, equipo);
@@ -226,7 +217,6 @@ public class EquipoDatos {
         }
     }
 
-    /** Borrado logico (activo=0). Retorna true si se desactivo. */
     public boolean desactivar(int id) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_SOFT_DELETE)) {
@@ -237,7 +227,6 @@ public class EquipoDatos {
         }
     }
 
-    // READ - por id
     public EquipoDTO obtenerPorId(int id) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_SELECT_BY_ID)) {
@@ -253,15 +242,12 @@ public class EquipoDatos {
         }
     }
 
-    // Mapeo ResultSet -> DTO
     private EquipoDTO convertirADTO(ResultSet rs) throws SQLException {
         EquipoDTO e = new EquipoDTO();
         e.setIdEquipo(rs.getInt("id_equipo"));
         e.setNombre(rs.getString("nombre"));
         e.setCiudad(rs.getString("ciudad"));
         e.setEstadio(rs.getString("estadio"));
-
-        // YEAR puede venir como int o como Date según driver/config, esto es lo más estable:
         e.setAnioFundacion(rs.getInt("anio_fundacion"));
 
         return e;

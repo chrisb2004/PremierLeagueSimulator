@@ -17,7 +17,6 @@
 
 <BorderPane fx:id="rootPane" prefHeight="954.0" prefWidth="1317.0" style="-fx-background-color: #37003C;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.premierleague.controllers.EquipoController">
 
-    <!-- TOP -->
     <top>
         <HBox alignment="CENTER_LEFT" prefWidth="1188.0" spacing="10">
             <padding>
@@ -53,11 +52,9 @@
         </HBox>
     </top>
 
-    <!-- CENTER -->
     <center>
         <SplitPane dividerPositions="0.6131051752921536">
 
-            <!-- TABLA -->
             <VBox prefHeight="884.0" prefWidth="695.0" spacing="10" style="-fx-background-color: #37003C;">
                 <padding>
                     <Insets bottom="10" left="10" right="10" top="10" />
@@ -80,7 +77,6 @@
                 </TableView>
             </VBox>
 
-            <!-- FORMULARIO -->
             <VBox prefHeight="871.0" prefWidth="437.0" spacing="15" style="-fx-background-color: #37003C;">
                 <padding>
                     <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />

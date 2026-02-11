@@ -79,7 +79,6 @@ public class JornadaServiceClient implements Closeable {
         ensureOK(res);
     }
 
-    /** Carga resultados desde el servidor y los rellena en el calendario existente. */
     public void cargarResultadosJornadas(List<List<PartidoDTO>> todasLasJornadas,
                                         List<EquipoDTO> equipos, int idTemporada) throws IOException {
         if (todasLasJornadas == null || equipos == null || idTemporada <= 0) return;

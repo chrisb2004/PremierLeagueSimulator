@@ -45,14 +45,12 @@ public class JornadaSimulacionLogica {
         } else {
             new JornadaDatos().cargarResultadosJornadas(todasLasJornadas, equipos);
         }
-        
-        // Marcar jornadas como simuladas si tienen partidos jugados
+
         for (int i = 0; i < todasLasJornadas.size(); i++) {
             List<PartidoDTO> partidosJornada = todasLasJornadas.get(i);
             boolean tienePartidosJugados = partidosJornada.stream().anyMatch(PartidoDTO::isJugado);
             if (tienePartidosJugados) {
                 jornadasSimuladas.add(i + 1);
-                // Procesar partidos para actualizar estadísticas
                 for (PartidoDTO partido : partidosJornada) {
                     if (partido.isJugado()) {
                         estadisticasManager.procesarPartido(partido);
@@ -91,13 +89,11 @@ public class JornadaSimulacionLogica {
             return "La jornada objetivo no puede ser mayor a " + todasLasJornadas.size() + ".";
         }
 
-        // Verificar que ninguna jornada en el rango ya esté simulada
         for (int numJornada = jornadaInicio; numJornada <= jornadaFin; numJornada++) {
             if (jornadasSimuladas.contains(numJornada)) {
                 return "La jornada " + numJornada + " ya ha sido simulada. No se puede resimular.";
             }
 
-            // Verificar también si tiene partidos jugados
             List<PartidoDTO> partidosJornada = todasLasJornadas.get(numJornada - 1);
             boolean tienePartidosJugados = partidosJornada.stream().anyMatch(PartidoDTO::isJugado);
             if (tienePartidosJugados) {
@@ -106,10 +102,9 @@ public class JornadaSimulacionLogica {
             }
         }
 
-        return null; // Validación exitosa
+        return null;
     }
 
-    /** Asegura que el calendario generado en memoria esté persistido en la BD. */
     public void asegurarCalendarioPersistido(List<List<PartidoDTO>> todasLasJornadas) throws Exception {
         int idTemporada = SelectedTemporada.getId();
         if (idTemporada <= 0) return;
@@ -161,14 +156,11 @@ public class JornadaSimulacionLogica {
         return jornadasSimuladas.contains(numeroJornada);
     }
 
-    /** Limpia el estado para empezar una nueva temporada. */
     public void reiniciarParaNuevaTemporada() {
         jornadasSimuladas.clear();
         resultadosCargados = false;
     }
 
-    /** Prepara el estado para cargar la temporada seleccionada (p. ej. al entrar a la vista de jornadas).
-     *  Resetea el cache para que la próxima carga use los datos de la temporada seleccionada, no la actual. */
     public void prepararParaCargarTemporada() {
         jornadasSimuladas.clear();
         resultadosCargados = false;

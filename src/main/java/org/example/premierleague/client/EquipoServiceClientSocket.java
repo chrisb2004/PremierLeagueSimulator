@@ -8,10 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Cliente socket para operaciones de equipos.
- * Comunica con el servidor TCP mediante un protocolo texto (OK|... o ERR|...).
- */
 public class EquipoServiceClientSocket implements Closeable {
 
     private final Socket socket;

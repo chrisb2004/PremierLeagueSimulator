@@ -9,7 +9,7 @@ public class PartidoDTO {
 
     private final ObjectProperty<EquipoDTO> equipoCasa = new SimpleObjectProperty<>(this, "equipoCasa");
     private final ObjectProperty<EquipoDTO> equipoVisita = new SimpleObjectProperty<>(this, "equipoVisita");
-    private final IntegerProperty golesCasa = new SimpleIntegerProperty(this, "golesCasa", -1); // -1 means not played yet
+    private final IntegerProperty golesCasa = new SimpleIntegerProperty(this, "golesCasa", -1);
     private final IntegerProperty golesVisita = new SimpleIntegerProperty(this, "golesVisita", -1);
 
     public PartidoDTO() {

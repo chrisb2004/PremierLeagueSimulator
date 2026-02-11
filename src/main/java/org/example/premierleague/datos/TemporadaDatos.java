@@ -43,9 +43,6 @@ public class TemporadaDatos {
         return lista;
     }
 
-    /**
-     * Calcula la tabla de posiciones para una temporada a partir de los partidos jugados en la BD.
-     */
     public List<EquipoDTO> obtenerTablaPosiciones(int idTemporada, List<EquipoDTO> equiposBase) {
         if (equiposBase == null || equiposBase.isEmpty()) return new ArrayList<>();
 
@@ -116,7 +113,6 @@ public class TemporadaDatos {
         return resultado;
     }
 
-    /** Obtiene anio_inicio y anio_fin de una temporada. Devuelve null si no existe. */
     public int[] obtenerAniosTemporada(int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_ANIO_TEMPORADA)) {
@@ -135,7 +131,6 @@ public class TemporadaDatos {
     private static final String SQL_ID_POR_NOMBRE =
             "SELECT id_temporada FROM temporadas WHERE nombre = ? LIMIT 1";
 
-    /** Crea una nueva temporada y devuelve su id. Si ya existe con ese nombre, devuelve el id existente. */
     public int crearNuevaTemporada(String nombre, int anioInicio, int anioFin) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_INSERT_TEMPORADA, Statement.RETURN_GENERATED_KEYS)) {
@@ -167,7 +162,6 @@ public class TemporadaDatos {
     private static final String SQL_INSERT_JORNADA_IGNORE =
             "INSERT IGNORE INTO jornadas (id_temporada, numero) VALUES (?, ?)";
 
-    /** Crea las 38 jornadas para una temporada. No falla si ya existen. */
     public void crearJornadasParaTemporada(int idTemporada) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_INSERT_JORNADA_IGNORE)) {

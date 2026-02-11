@@ -193,7 +193,6 @@ public class EquipoController {
         });
     }
 
-    /** Obtiene la temporada actual (la mas reciente), no la seleccionada en la UI. */
     private int obtenerIdTemporadaActual() {
         try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
             var t = tc.listar();
@@ -350,7 +349,6 @@ public class EquipoController {
         alerta.setHeaderText("Equipo duplicado detectado");
         alerta.setContentText(mensaje);
         alerta.showAndWait();
-        // El usuario puede corregir el error después de presionar "Ok"
     }
 
     private void mostrarErrorValidacion(String titulo, String mensaje) {
@@ -359,7 +357,6 @@ public class EquipoController {
         alerta.setHeaderText("Datos inválidos");
         alerta.setContentText(mensaje);
         alerta.showAndWait();
-        // El usuario puede corregir el error después de presionar "Ok"
     }
 
     @FXML private void irATablaPosiciones() {

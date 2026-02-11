@@ -46,7 +46,7 @@ public class EstadisticasManager {
 
     public void procesarPartido(PartidoDTO partido) {
         if (!partido.isJugado()) {
-            return; // Solo procesar partidos que ya se jugaron
+            return;
         }
 
         EquipoDTO equipoCasa = equiposConStats.get(partido.getEquipoCasa().getIdEquipo());
@@ -59,29 +59,23 @@ public class EstadisticasManager {
         int golesCasa = partido.getGolesCasa();
         int golesVisita = partido.getGolesVisita();
 
-        // Actualizar goles
         equipoCasa.setGolesAFavor(equipoCasa.getGolesAFavor() + golesCasa);
         equipoCasa.setGolesEnContra(equipoCasa.getGolesEnContra() + golesVisita);
         equipoVisita.setGolesAFavor(equipoVisita.getGolesAFavor() + golesVisita);
         equipoVisita.setGolesEnContra(equipoVisita.getGolesEnContra() + golesCasa);
 
-        // Actualizar partidos jugados
         equipoCasa.setPartidosJugados(equipoCasa.getPartidosJugados() + 1);
         equipoVisita.setPartidosJugados(equipoVisita.getPartidosJugados() + 1);
 
-        // Actualizar puntos y estadísticas según resultado
         if (golesCasa > golesVisita) {
-            // Victoria del equipo de casa
             equipoCasa.setPuntos(equipoCasa.getPuntos() + 3);
             equipoCasa.setPartidosGanados(equipoCasa.getPartidosGanados() + 1);
             equipoVisita.setPartidosPerdidos(equipoVisita.getPartidosPerdidos() + 1);
         } else if (golesVisita > golesCasa) {
-            // Victoria del equipo visitante
             equipoVisita.setPuntos(equipoVisita.getPuntos() + 3);
             equipoVisita.setPartidosGanados(equipoVisita.getPartidosGanados() + 1);
             equipoCasa.setPartidosPerdidos(equipoCasa.getPartidosPerdidos() + 1);
         } else {
-            // Empate
             equipoCasa.setPuntos(equipoCasa.getPuntos() + 1);
             equipoVisita.setPuntos(equipoVisita.getPuntos() + 1);
             equipoCasa.setPartidosEmpatados(equipoCasa.getPartidosEmpatados() + 1);

@@ -36,7 +36,6 @@ public class EquipoLogica {
         }
     }
 
-    /** Usa la temporada actual (la mas reciente), no la seleccionada en la UI. */
     public boolean hayPartidosJugadosEnTemporadaActual() throws Exception {
         try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
             var temporadas = tc.listar();
@@ -48,7 +47,6 @@ public class EquipoLogica {
         }
     }
 
-    /** Verifica si el equipo ha jugado en la temporada actual (la mas reciente). */
     public boolean equipoTienePartidosJugadosEnTemporadaActual(int idEquipo) throws Exception {
         try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
             var temporadas = tc.listar();
@@ -76,11 +74,10 @@ public class EquipoLogica {
         String nombreNormalizado = nombre.trim().toLowerCase();
         
         for (EquipoDTO equipo : equipos) {
-            // Excluir el equipo actual si se está editando
             if (equipoExcluir != null && equipo.getIdEquipo() == equipoExcluir.getIdEquipo()) {
                 continue;
             }
-            
+
             if (equipo.getNombre() != null && 
                 equipo.getNombre().trim().toLowerCase().equals(nombreNormalizado)) {
                 return true;
@@ -98,11 +95,10 @@ public class EquipoLogica {
         String estadioNormalizado = estadio.trim();
         
         for (EquipoDTO equipo : equipos) {
-            // Excluir el equipo actual si se está editando
             if (equipoExcluir != null && equipo.getIdEquipo() == equipoExcluir.getIdEquipo()) {
                 continue;
             }
-            
+
             if (equipo.getEstadio() != null && 
                 equipo.getEstadio().trim().equals(estadioNormalizado)) {
                 return true;
@@ -118,7 +114,6 @@ public class EquipoLogica {
             usados.add(e.getIdEquipo());
         }
 
-        // En el peor caso hay 900 IDs posibles (100..999)
         if (usados.size() >= 900) {
             throw new IllegalStateException("No hay IDs disponibles (100-999) para asignar.");
         }
@@ -132,7 +127,6 @@ public class EquipoLogica {
             intentos++;
         }
 
-        // Fallback determinístico si hubo demasiadas colisiones aleatorias
         for (int id = 100; id <= 999; id++) {
             if (!usados.contains(id)) {
                 return id;
