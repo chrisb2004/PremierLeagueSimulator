@@ -1,0 +1,2 @@
+{"hypothesisId":"H2","location":"JornadaSimulacionLogica:simularJornadas","message":"idTemporada antes guardar","data":{"idTemporada":1}}
+{"hypothesisId":"H5","location":"TablaPosicionesController:actualizarTabla","message":"actualizarTabla called"}
