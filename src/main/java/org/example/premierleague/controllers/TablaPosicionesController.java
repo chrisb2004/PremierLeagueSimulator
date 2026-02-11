@@ -62,8 +62,19 @@ public class TablaPosicionesController {
                 javafx.application.Platform.runLater(() -> {
                     comboTemporadas.getItems().setAll(temporadas);
                     if (!temporadas.isEmpty()) {
-                        comboTemporadas.getSelectionModel().selectFirst();
-                        SelectedTemporada.setId(comboTemporadas.getValue().getIdTemporada());
+                        int idActual = SelectedTemporada.getId();
+                        boolean encontrada = false;
+                        for (TemporadaDTO t : temporadas) {
+                            if (t.getIdTemporada() == idActual) {
+                                comboTemporadas.getSelectionModel().select(t);
+                                encontrada = true;
+                                break;
+                            }
+                        }
+                        if (!encontrada) {
+                            comboTemporadas.getSelectionModel().selectFirst();
+                            SelectedTemporada.setId(comboTemporadas.getValue().getIdTemporada());
+                        }
                     }
                     cargarYActualizarTabla();
                 });

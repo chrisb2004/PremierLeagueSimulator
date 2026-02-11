@@ -36,32 +36,27 @@ public class EquipoLogica {
         }
     }
 
+    /** Usa la temporada actual (la mas reciente), no la seleccionada en la UI. */
     public boolean hayPartidosJugadosEnTemporadaActual() throws Exception {
-        int idTemporada = SelectedTemporada.getId();
-        if (idTemporada <= 0) {
-            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
-                var temporadas = tc.listar();
-                if (temporadas.isEmpty()) return false;
-                idTemporada = temporadas.get(0).getIdTemporada();
+        try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+            var temporadas = tc.listar();
+            if (temporadas.isEmpty()) return false;
+            int idTemporada = temporadas.get(0).getIdTemporada();
+            try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+                return service.hayPartidosJugadosEnTemporada(idTemporada);
             }
-        }
-        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
-            return service.hayPartidosJugadosEnTemporada(idTemporada);
         }
     }
 
-    /** Verifica si el equipo ha jugado en la temporada actual (seleccionada). */
+    /** Verifica si el equipo ha jugado en la temporada actual (la mas reciente). */
     public boolean equipoTienePartidosJugadosEnTemporadaActual(int idEquipo) throws Exception {
-        int idTemporada = SelectedTemporada.getId();
-        if (idTemporada <= 0) {
-            try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
-                var temporadas = tc.listar();
-                if (temporadas.isEmpty()) return false;
-                idTemporada = temporadas.get(0).getIdTemporada();
+        try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
+            var temporadas = tc.listar();
+            if (temporadas.isEmpty()) return false;
+            int idTemporada = temporadas.get(0).getIdTemporada();
+            try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
+                return service.equipoTienePartidosEnTemporada(idEquipo, idTemporada);
             }
-        }
-        try (var service = new EquipoServiceClientSocket(ClientConfig.getHost(), ClientConfig.getPort())) {
-            return service.equipoTienePartidosEnTemporada(idEquipo, idTemporada);
         }
     }
 

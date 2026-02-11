@@ -83,9 +83,6 @@ public class JornadaController {
         jornadaTarget = primeraJornadaNoSimulada > 0 ? primeraJornadaNoSimulada : 38;
         mostrarJornada(jornadaActual);
         actualizarLabelSimulacion();
-        if (primeraJornadaNoSimulada < 1 && todasLasJornadas != null && equipos != null) {
-            javafx.application.Platform.runLater(this::mostrarCampeonYIniciarNuevaTemporada);
-        }
     }
 
     private void configurarTabla() {

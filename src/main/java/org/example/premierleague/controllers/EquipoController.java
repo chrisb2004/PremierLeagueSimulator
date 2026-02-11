@@ -193,16 +193,11 @@ public class EquipoController {
         });
     }
 
+    /** Obtiene la temporada actual (la mas reciente), no la seleccionada en la UI. */
     private int obtenerIdTemporadaActual() {
-        int id = SelectedTemporada.getId();
-        if (id > 0) return id;
         try (var tc = new TemporadaServiceClient(ClientConfig.getHost(), ClientConfig.getPort())) {
             var t = tc.listar();
-            if (!t.isEmpty()) {
-                id = t.get(0).getIdTemporada();
-                SelectedTemporada.setId(id);
-                return id;
-            }
+            if (!t.isEmpty()) return t.get(0).getIdTemporada();
         } catch (Exception ignored) {}
         return 0;
     }
